@@ -756,6 +756,51 @@ input[type="file"]:focus,
 	color: #dc2626;
 }
 
+/* --- Upload into the media library --- */
+.upload-actions {
+	display: flex;
+	gap: 10px;
+	flex-wrap: wrap;
+}
+
+.upload-list {
+	max-height: 260px;
+	overflow-y: auto;
+}
+
+.upload-list:empty {
+	display: none;
+}
+
+.upload-name {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.upload-list progress {
+	width: 90px;
+	flex-shrink: 0;
+}
+
+.upload-status {
+	flex-shrink: 0;
+	max-width: 50%;
+	font-family: system-ui, sans-serif;
+	font-size: .8rem;
+	text-align: right;
+}
+
+.upload-ok {
+	color: #16a34a;
+}
+
+.upload-error {
+	color: #dc2626;
+}
+
 /* --- Duplicate-card dialog --- */
 .duplicate-dialog {
 	background: var(--surface);

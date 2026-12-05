@@ -14,9 +14,12 @@ services:
       # Devices/cards/assignments (db.json) — small, structured data
       - "${MEDIAHUB_DATA:-./data}:/data"
       # Your own existing audio library, browsed and referenced in place —
-      # MediaHub never writes here, just point this at wherever your music/
-      # audiobook files already live. Read-only is enough (and enforced).
-      - "${MEDIAHUB_MEDIA:-./media}:/media:ro"
+      # point this at wherever your music/audiobook files already live.
+      # Read-only by default, and then MediaHub never writes here. Set
+      # MEDIAHUB_MEDIA_ACCESS=rw in .env to upload files from the browser
+      # instead (e.g. a Pi whose library lives on another computer) - uploads
+      # only ever add files, they never replace or delete one.
+      - "${MEDIAHUB_MEDIA:-./media}:/media:${MEDIAHUB_MEDIA_ACCESS:-ro}"
     environment:
       - MEDIAHUB_DATA=/data
       - MEDIAHUB_MEDIA=/media
@@ -25,7 +28,7 @@ services:
       # uid/gid, and then steps down to it. So there is no chown to do by hand.
       #
       # Your ./media library is a different matter - it stays as it is and has
-      # to be *readable* for this uid. Directory listing and file reading are
+      # to be *readable* for this uid (and writable, if you allow uploads). Directory listing and file reading are
       # separate Unix permissions, so a track can show up in the browser yet
       # fail to save with "permission denied" if the file itself isn't
       # world-readable. Either `chmod -R o+rX /path/to/your/library`, or set

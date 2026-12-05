@@ -59,6 +59,39 @@
 				data-recursive-list-url="{{ url_for('media_browse_recursive') }}"></div>
 		</div>
 
+		<div class="form-row upload-box" id="media-upload"
+			{% if media_writable %}data-upload-url="{{ url_for('media_upload') }}"{% endif %}>
+			<span class="form-label">{{ _('Upload from this computer') }}</span>
+			{% if media_writable %}
+			<p class="muted">{{ _('Copies audio files into the library. A folder keeps its subfolders; files that already exist are never overwritten.') }}</p>
+			<label for="upload-target">{{ _('Target folder') }} <span class="muted">{{ _('(empty = library root, missing folders are created)') }}</span></label>
+			<input type="text" id="upload-target" placeholder="{{ _('e.g. Audiobooks/Bedtime Stories') }}" autocomplete="off">
+			<div class="upload-actions">
+				<button type="button" class="btn btn-small btn-secondary" id="upload-files-btn">{{ _('Upload files…') }}</button>
+				<button type="button" class="btn btn-small btn-secondary" id="upload-folder-btn">{{ _('Upload folder…') }}</button>
+			</div>
+			{# No name attributes: these must never ride along with the card form's own submit. #}
+			<input type="file" id="upload-files-input" multiple accept="{{ audio_accept }}" hidden>
+			<input type="file" id="upload-folder-input" webkitdirectory multiple hidden>
+			<p class="muted" id="upload-summary" hidden></p>
+			<ul class="file-list upload-list" id="upload-list"></ul>
+			<script type="application/json" id="media-upload-labels">
+				{{ {
+					"uploading": _("Uploading…"),
+					"done": _("Uploaded"),
+					"queued": _("Waiting"),
+					"failed": _("Upload failed."),
+					"notLoggedIn": _("Upload failed — please reload the page (logged out?)."),
+					"skippedNonAudio": _("Skipped %(num)s file(s) that are not audio.", num="{num}"),
+					"leaveWarning": _("Uploads are still running."),
+					"extensions": audio_extensions
+				} | tojson }}
+			</script>
+			{% else %}
+			<p class="muted">{{ _('Switched off: the library is mounted read-only. To upload from the browser, set MEDIAHUB_MEDIA_ACCESS=rw in .env and restart MediaHub (see README).') }}</p>
+			{% endif %}
+		</div>
+
 		<input type="hidden" name="selected_paths_json" id="selected-paths-json" value="[]">
 		<input type="hidden" name="play_root" id="play-root" value="{{ card.play_root or '' }}">
 		<script type="application/json" id="media-tree-labels">
@@ -76,7 +109,8 @@
 				"singleFolderModes": single_folder_play_modes,
 				"singleFolderBlocked": _("This play mode plays a single folder, so files from another one can't be added. Pick a recursive play mode to combine folders."),
 				"singleFolderConflict": _("The selected files lie in several folders, but this play mode plays only one — the ESPuino would find nothing to play. Pick a recursive play mode, or keep files from a single folder."),
-				"initialSelection": card.files | map(attribute='path') | list
+				"initialSelection": card.files | map(attribute='path') | list,
+				"uploadHere": _("Upload here") if media_writable else ""
 			} | tojson }}
 		</script>
 	</div>
@@ -126,4 +160,5 @@
 	mhToggleKind();
 </script>
 <script src="{{ url_for('static', filename='js/media-browser.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/media-upload.js') }}" defer></script>
 {% endblock %}

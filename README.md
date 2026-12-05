@@ -35,6 +35,28 @@ denied" if the file itself isn't readable by uid `33`. If that happens,
 either `chmod -R o+rX /path/to/your/library` or set `MEDIAHUB_UID`/`MEDIAHUB_GID`
 in `.env` to the uid/gid that already owns your library (`id -u` / `id -g`).
 
+### Uploading from the browser
+
+If your library lives on another computer than MediaHub — say, MediaHub runs on a Raspberry Pi and
+the audiobooks are on your desktop — you can upload them through the web UI instead of copying them
+over by hand. It's off by default; switch it on in `.env` and restart:
+
+```bash
+MEDIAHUB_MEDIA_ACCESS=rw
+docker compose up -d
+```
+
+The card assignment form then gets an *Upload from this computer* box (and an *Upload here* button
+on every folder in the library tree): pick single files or a whole folder, which keeps its
+subfolders. Only audio formats the ESPuino plays are accepted, and an existing file is never
+overwritten — cards store each file's hash, so swapping one silently would break the devices that
+cached it.
+
+The library has to be **writable** for uid `33` (or your `MEDIAHUB_UID`). A fresh, empty `./media`
+is taken care of automatically; for an existing folder either `sudo chown -R 33:33 /path/to/library`
+or set `MEDIAHUB_UID`/`MEDIAHUB_GID` to its owner. Behind a reverse proxy, raise its request body
+limit (nginx: `client_max_body_size 0;`), otherwise large files are refused.
+
 Then open [http://localhost:8080](http://localhost:8080).
 Hint: Adjust localhost and port according to your needs.
 
@@ -84,7 +106,7 @@ compose up -d` takes over from `--build` and nothing else changes.
 - **Python 3.12 + Flask** (served by Gunicorn in the container), image based on `python:3.12-slim`.
 - **Published image**: `ghcr.io/biologist79/espuino-mediahub` for `amd64`, `arm64` and `arm/v7`, built and pushed by [`publish-image.yml`](.github/workflows/publish-image.yml) on every push to `main`.
 - **Framework-free frontend** — hand-written CSS in the ESPuino look (blue top bar, logo). Works offline, no CDN dependencies.
-- Two volumes: `./data` (devices/cards/assignments in a single `db.json`, read-write) and `./media` (your own existing audio library, mounted read-only — MediaHub only browses and references it, it never copies or uploads files).
+- Two volumes: `./data` (devices/cards/assignments in a single `db.json`, read-write) and `./media` (your own existing audio library, mounted read-only by default — MediaHub browses and references it in place; with `MEDIAHUB_MEDIA_ACCESS=rw` it can also add files uploaded from the browser, never replacing or deleting any).
 - Runs as non-root (`33:33` / `www-data`) by default — `entrypoint.sh` hands `/data` to that uid and drops privileges; see [Quick start](#quick-start).
 - **Multilingual** (DE/EN/FR) via Flask-Babel; language switcher top right, auto-detected via `Accept-Language`.
 - **Optional password** for the web UI (Settings page) — the ESPuino-facing API stays open regardless, since devices can't log in.

@@ -1,6 +1,7 @@
 #!/bin/sh
 #
-# Hands the data directory to the service user, then drops to it.
+# Hands the data directory (and an empty, fresh media directory) to the
+# service user, then drops to it.
 #
 # Why this exists: /data is a bind mount, and Docker creates a missing host
 # path for one *as root* - so a first start with no ./data on the host leaves
@@ -11,6 +12,7 @@
 set -e
 
 DATA_DIR="${MEDIAHUB_DATA:-/data}"
+MEDIA_DIR="${MEDIAHUB_MEDIA:-/media}"
 WANT_UID="${MEDIAHUB_UID:-33}"
 WANT_GID="${MEDIAHUB_GID:-33}"
 
@@ -30,6 +32,15 @@ if [ "$(id -u)" = "0" ]; then
 	# well be writable for the target user anyway.
 	chown -R "$WANT_UID:$WANT_GID" "$DATA_DIR" 2>/dev/null || true
 	gosu "$WANT_UID:$WANT_GID" test -w "$DATA_DIR" || usage_error "$WANT_UID"
+	# Same Docker quirk for the media library, but only for the case it
+	# causes: a missing ./media that Docker just created, empty and owned by
+	# root. Uploads (MEDIAHUB_MEDIA_ACCESS=rw) then work out of the box. An
+	# existing library is never touched - its ownership is the admin's call -
+	# and on the default read-only mount the chown simply fails.
+	if [ -d "$MEDIA_DIR" ] && [ "$(stat -c %u "$MEDIA_DIR")" = "0" ] \
+		&& [ -z "$(ls -A "$MEDIA_DIR" 2>/dev/null)" ]; then
+		chown "$WANT_UID:$WANT_GID" "$MEDIA_DIR" 2>/dev/null || true
+	fi
 	exec gosu "$WANT_UID:$WANT_GID" "$@"
 fi
 

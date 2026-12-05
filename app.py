@@ -4,9 +4,11 @@ RFID assignments of multiple ESPuinos.
 See ../mediahub-konzept.md for the full specification.
 """
 
+import errno
 import json
 import os
 import posixpath
+import shutil
 
 from flask import (
     Flask,
@@ -515,6 +517,9 @@ def assign_card(esp_id, card_id):
         recursive_play_modes=list(manifest_lib.RECURSIVE_PLAY_MODES),
         single_folder_play_modes=list(manifest_lib.SINGLE_FOLDER_PLAY_MODES),
         gather_recursive_play_modes=list(manifest_lib.GATHER_RECURSIVE_PLAY_MODES),
+        media_writable=media_library.is_writable(MEDIA_DIR),
+        audio_extensions=sorted(media_library.AUDIO_EXTENSIONS),
+        audio_accept=",".join(sorted(media_library.AUDIO_EXTENSIONS)),
     )
 
 
@@ -619,6 +624,61 @@ def media_browse_recursive():
     depth = store.get_settings().get("recursion_depth", store_lib.DEFAULT_RECURSION_DEPTH)
     files = media_library.list_audio_files_recursive(MEDIA_DIR, relpath, depth)
     return jsonify(path=relpath.strip("/"), files=files)
+
+
+def _upload_error(message, status):
+    return jsonify(ok=False, error=message), status
+
+
+@app.route("/media/upload", methods=["POST"])
+def media_upload():
+    """Adds one audio file to the library (only when it is mounted writable,
+    see MEDIAHUB_MEDIA_ACCESS). The body is the raw file, not a multipart
+    form: the browser sends one request per file, so the progress bar is
+    per file, nothing is spooled to a temp copy first, and one request stays
+    well inside gunicorn's --timeout even for a large audiobook.
+
+    The custom header is the CSRF guard - a cross-site page can't set it
+    without a CORS preflight this app never answers."""
+    if request.headers.get("X-MediaHub-Upload") != "1":
+        abort(400)
+    if not media_library.is_writable(MEDIA_DIR):
+        return _upload_error(
+            _("The media library is read-only. Set MEDIAHUB_MEDIA_ACCESS=rw in .env to allow uploads."),
+            403,
+        )
+    length = request.content_length
+    if length is None:
+        return _upload_error(_("The upload did not say how large it is."), 411)
+    if shutil.disk_usage(MEDIA_DIR).free < length:
+        return _upload_error(_("Not enough free disk space for this file."), 507)
+
+    try:
+        path = media_library.save_upload(
+            MEDIA_DIR,
+            request.args.get("dir", ""),
+            request.args.get("name", ""),
+            request.stream,
+            length,
+        )
+    except media_library.UploadError as e:
+        messages = {
+            "invalid_name": (_("This file or folder name can't be used."), 400),
+            "not_audio": (_("Not an audio file the ESPuino can play."), 415),
+            "exists": (_("A file with this name already exists — it was left unchanged."), 409),
+            "incomplete": (_("The upload was interrupted."), 400),
+        }
+        return _upload_error(*messages[e.reason])
+    except OSError as e:
+        if e.errno == errno.ENOSPC:
+            return _upload_error(_("Not enough free disk space for this file."), 507)
+        if e.errno in (errno.EACCES, errno.EPERM, errno.EROFS):
+            return _upload_error(
+                _("Permission denied — the container's user may not write to this folder."), 403
+            )
+        app.logger.exception("upload failed")
+        return _upload_error(_("The file could not be saved."), 500)
+    return jsonify(ok=True, path=path)
 
 
 # --------------------------------------------------------------------------

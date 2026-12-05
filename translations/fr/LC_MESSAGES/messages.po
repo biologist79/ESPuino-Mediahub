@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ESPuino MediaHub\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-09-26 12:52+0200\n"
+"POT-Creation-Date: 2026-12-05 21:37+0100\n"
 "PO-Revision-Date: 2026-07-15 09:43+0200\n"
 "Last-Translator: ESPuino MediaHub\n"
 "Language: fr\n"
@@ -15,25 +15,25 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.19.0\n"
 
-#: app.py:126
+#: app.py:129
 msgid "Incorrect password."
 msgstr "Mot de passe incorrect."
 
-#: app.py:148
+#: app.py:151
 #, python-format
 msgid "%(num)s device"
 msgid_plural "%(num)s devices"
 msgstr[0] "%(num)s appareil"
 msgstr[1] "%(num)s appareils"
 
-#: app.py:168
+#: app.py:171
 #, python-format
 msgid "Delete ESPuino %(esp_id)s?"
 msgstr "Supprimer l'ESPuino %(esp_id)s ?"
 
-#: app.py:170
+#: app.py:173
 #, python-format
 msgid ""
 "There is still %(num)s card assignment for this ESPuino, which must be "
@@ -52,11 +52,11 @@ msgstr[1] ""
 "doivent d'abord être supprimées. Les supprimer automatiquement ? Remarque"
 " : les cartes ne sont supprimées que localement dans MediaHub."
 
-#: app.py:196
+#: app.py:199
 msgid "Alias saved."
 msgstr "Alias enregistré."
 
-#: app.py:206
+#: app.py:209
 #, python-format
 msgid ""
 "Device %(esp_id)s and its %(num)s card assignment(s) deleted (locally in "
@@ -65,55 +65,55 @@ msgstr ""
 "Appareil %(esp_id)s et ses %(num)s assignation(s) de carte supprimés "
 "(uniquement localement dans MediaHub)."
 
-#: app.py:208
+#: app.py:211
 #, python-format
 msgid "Device %(esp_id)s deleted."
 msgstr "Appareil %(esp_id)s supprimé."
 
-#: app.py:217 templates/card_form.html:29
+#: app.py:220 templates/card_form.html:29
 msgid "Webradio"
 msgstr "Webradio"
 
-#: app.py:220
+#: app.py:223
 #, python-format
 msgid "%(num)s file"
 msgid_plural "%(num)s files"
 msgstr[0] "%(num)s fichier"
 msgstr[1] "%(num)s fichiers"
 
-#: app.py:347
+#: app.py:350
 msgid "Card ID must be exactly 12 digits."
 msgstr "L'ID de la carte doit comporter exactement 12 chiffres."
 
-#: app.py:351
+#: app.py:354
 msgid "Please choose a known ESPuino."
 msgstr "Veuillez choisir un ESPuino connu."
 
-#: app.py:360 app.py:380
+#: app.py:363 app.py:383
 #, python-format
 msgid "Card %(id)s is already assigned on this ESPuino — opening it for editing."
 msgstr ""
 "La carte %(id)s est déjà assignée sur cet ESPuino — ouverture pour "
 "modification."
 
-#: app.py:374
+#: app.py:377
 msgid "Please choose a different, known ESPuino."
 msgstr "Veuillez choisir un autre ESPuino connu."
 
-#: app.py:394
+#: app.py:398
 #, python-format
 msgid "Card %(id)s duplicated to %(esp_id)s."
 msgstr "Carte %(id)s dupliquée sur %(esp_id)s."
 
-#: app.py:418
+#: app.py:422
 msgid "A stream URL is required for webradio."
 msgstr "Une URL de flux est requise pour la webradio."
 
-#: app.py:427
+#: app.py:431
 msgid "Please choose a valid play mode."
 msgstr "Veuillez choisir un mode de lecture valide."
 
-#: app.py:446
+#: app.py:450
 #, python-format
 msgid ""
 "Some selected files could not be used (missing, or not readable by the "
@@ -122,37 +122,49 @@ msgstr ""
 "Certains fichiers sélectionnés n'ont pas pu être utilisés (absents ou non"
 " lisibles par l'utilisateur du conteneur) et ont été ignorés : %(paths)s"
 
-#: app.py:455
+#: app.py:459
 msgid "At least one audio file is required."
 msgstr "Au moins un fichier audio est requis."
 
-#: app.py:459
+#: app.py:463
 msgid "This play mode only supports a single file — please select just one."
 msgstr ""
 "Ce mode de lecture ne prend en charge qu'un seul fichier — veuillez n'en "
 "sélectionner qu'un."
 
-#: app.py:472
+#: app.py:474
+#, python-format
+msgid ""
+"This play mode plays a single folder, but the selected files lie in "
+"%(num)s different ones. Choose a recursive play mode, or pick files from "
+"one folder only."
+msgstr ""
+"Ce mode de lecture ne lit qu'un seul dossier, mais les fichiers "
+"sélectionnés se trouvent dans %(num)s dossiers différents. Choisissez un "
+"mode de lecture récursif, ou ne sélectionnez que des fichiers d'un seul "
+"dossier."
+
+#: app.py:500
 #, python-format
 msgid "Card %(id)s assigned."
 msgstr "Carte %(id)s assignée."
 
-#: app.py:475
+#: app.py:503
 #, python-format
 msgid "Card %(id)s assigned on %(num)s ESPuinos."
 msgstr "Carte %(id)s attribuée sur %(num)s ESPuinos."
 
-#: app.py:497
+#: app.py:530
 #, python-format
 msgid "Force refresh triggered for card %(id)s."
 msgstr "Actualisation forcée déclenchée pour la carte %(id)s."
 
-#: app.py:504
+#: app.py:537
 #, python-format
 msgid "Force refresh triggered for all %(num)s cards."
 msgstr "Actualisation forcée déclenchée pour les %(num)s cartes."
 
-#: app.py:523
+#: app.py:556
 #, python-format
 msgid ""
 "Secure delete: ESPuino (%(esp_id)s) did not confirm the deletion. Card "
@@ -161,88 +173,130 @@ msgstr ""
 "Suppression sécurisée : l'ESPuino (%(esp_id)s) n'a pas confirmé la "
 "suppression. La carte a été conservée, veuillez réessayer."
 
-#: app.py:536
+#: app.py:569
 #, python-format
 msgid "Card %(id)s deleted (%(mode)s)."
 msgstr "Carte %(id)s supprimée (%(mode)s)."
 
-#: app.py:617
+#: app.py:647
+msgid ""
+"The media library is read-only. Set MEDIAHUB_MEDIA_ACCESS=rw in .env to "
+"allow uploads."
+msgstr ""
+"La médiathèque est en lecture seule. Définissez MEDIAHUB_MEDIA_ACCESS=rw "
+"dans .env pour autoriser le téléversement."
+
+#: app.py:652
+msgid "The upload did not say how large it is."
+msgstr "Le téléversement n'a pas indiqué sa taille."
+
+#: app.py:654 app.py:674
+msgid "Not enough free disk space for this file."
+msgstr "Pas assez d'espace disque libre pour ce fichier."
+
+#: app.py:666
+msgid "This file or folder name can't be used."
+msgstr "Ce nom de fichier ou de dossier ne peut pas être utilisé."
+
+#: app.py:667
+msgid "Not an audio file the ESPuino can play."
+msgstr "Ce n'est pas un fichier audio que l'ESPuino peut lire."
+
+#: app.py:668
+msgid "A file with this name already exists — it was left unchanged."
+msgstr "Un fichier portant ce nom existe déjà — il n'a pas été modifié."
+
+#: app.py:669
+msgid "The upload was interrupted."
+msgstr "Le téléversement a été interrompu."
+
+#: app.py:677
+msgid "Permission denied — the container's user may not write to this folder."
+msgstr ""
+"Accès refusé — l'utilisateur du conteneur ne peut pas écrire dans ce "
+"dossier."
+
+#: app.py:680
+msgid "The file could not be saved."
+msgstr "Le fichier n'a pas pu être enregistré."
+
+#: app.py:705
 msgid "Recursion depth must be between 0 and 20."
 msgstr "La profondeur de récursion doit être comprise entre 0 et 20."
 
-#: app.py:620
+#: app.py:708
 msgid "Settings saved."
 msgstr "Paramètres enregistrés."
 
-#: app.py:630
+#: app.py:718
 msgid "Please enter a password."
 msgstr "Veuillez saisir un mot de passe."
 
-#: app.py:632
+#: app.py:720
 msgid "Passwords do not match."
 msgstr "Les mots de passe ne correspondent pas."
 
-#: app.py:635
+#: app.py:723
 msgid "Hub password set."
 msgstr "Mot de passe du hub défini."
 
-#: app.py:643
+#: app.py:731
 msgid "Hub password removed."
 msgstr "Mot de passe du hub supprimé."
 
-#: manifest.py:79
+#: manifest.py:105
 msgid "Single track"
 msgstr "Piste unique"
 
-#: manifest.py:80
+#: manifest.py:106
 msgid "Single track (loop)"
 msgstr "Piste unique (boucle)"
 
-#: manifest.py:81
+#: manifest.py:107
 msgid "Audiobook (remembers position)"
 msgstr "Livre audio (mémorise la position)"
 
-#: manifest.py:82
+#: manifest.py:108
 msgid "Audiobook (loop)"
 msgstr "Livre audio (boucle)"
 
-#: manifest.py:83
+#: manifest.py:109
 msgid "Audiobook, recursive (remembers position)"
 msgstr "Livre audio, récursif (mémorise la position)"
 
-#: manifest.py:84
+#: manifest.py:110
 msgid "All tracks of a folder (sorted)"
 msgstr "Toutes les pistes d'un dossier (triées)"
 
-#: manifest.py:85
+#: manifest.py:111
 msgid "All tracks of a folder (shuffled)"
 msgstr "Toutes les pistes d'un dossier (aléatoire)"
 
-#: manifest.py:86
+#: manifest.py:112
 msgid "All tracks of a folder (sorted, loop)"
 msgstr "Toutes les pistes d'un dossier (triées, boucle)"
 
-#: manifest.py:87
+#: manifest.py:113
 msgid "All tracks of a folder (shuffled, loop)"
 msgstr "Toutes les pistes d'un dossier (aléatoire, boucle)"
 
-#: manifest.py:88
+#: manifest.py:114
 msgid "All tracks, recursive (shuffled)"
 msgstr "Toutes les pistes, récursif (aléatoire)"
 
-#: manifest.py:89
+#: manifest.py:115
 msgid "All tracks, recursive (sorted)"
 msgstr "Toutes les pistes, récursif (triées)"
 
-#: manifest.py:90
+#: manifest.py:116
 msgid "Single random track of a folder"
 msgstr "Piste aléatoire d'un dossier"
 
-#: manifest.py:91
+#: manifest.py:117
 msgid "Random subfolder (sorted)"
 msgstr "Sous-dossier aléatoire (trié)"
 
-#: manifest.py:92
+#: manifest.py:118
 msgid "Random subfolder (shuffled)"
 msgstr "Sous-dossier aléatoire (aléatoire)"
 
@@ -327,21 +381,25 @@ msgstr "Fichiers audio"
 msgid "Play mode"
 msgstr "Mode de lecture"
 
-#: templates/card_form.html:45
+#: templates/card_form.html:46
 msgid "Selected files"
 msgstr "Fichiers sélectionnés"
 
 #: templates/card_form.html:47
+msgid "Clear selection"
+msgstr "Vider la sélection"
+
+#: templates/card_form.html:50
 msgid "No files selected yet — browse the library below."
 msgstr ""
 "Aucun fichier sélectionné pour l'instant — parcourez la bibliothèque ci-"
 "dessous."
 
-#: templates/card_form.html:51
+#: templates/card_form.html:55
 msgid "Media library"
 msgstr "Bibliothèque multimédia"
 
-#: templates/card_form.html:52
+#: templates/card_form.html:56
 msgid ""
 "Files come from the library mounted at /media — MediaHub doesn't store "
 "its own copies."
@@ -349,23 +407,103 @@ msgstr ""
 "Les fichiers proviennent de la bibliothèque montée dans /media — MediaHub"
 " n'en conserve aucune copie."
 
-#: templates/card_form.html:61
+#: templates/card_form.html:64
+msgid "Upload from this computer"
+msgstr "Téléverser depuis cet ordinateur"
+
+#: templates/card_form.html:66
+msgid ""
+"Copies audio files into the library. A folder keeps its subfolders; files"
+" that already exist are never overwritten."
+msgstr ""
+"Copie des fichiers audio dans la médiathèque. Un dossier conserve ses "
+"sous-dossiers ; les fichiers existants ne sont jamais écrasés."
+
+#: templates/card_form.html:67
+msgid "Target folder"
+msgstr "Dossier cible"
+
+#: templates/card_form.html:67
+msgid "(empty = library root, missing folders are created)"
+msgstr "(vide = racine de la médiathèque, les dossiers manquants sont créés)"
+
+#: templates/card_form.html:68
+msgid "e.g. Audiobooks/Bedtime Stories"
+msgstr "p. ex. Livres audio/Histoires du soir"
+
+#: templates/card_form.html:70
+msgid "Upload files…"
+msgstr "Téléverser des fichiers…"
+
+#: templates/card_form.html:71
+msgid "Upload folder…"
+msgstr "Téléverser un dossier…"
+
+#: templates/card_form.html:80
+msgid "Uploading…"
+msgstr "Téléversement…"
+
+#: templates/card_form.html:81
+msgid "Uploaded"
+msgstr "Téléversé"
+
+#: templates/card_form.html:82
+msgid "Waiting"
+msgstr "En attente"
+
+#: templates/card_form.html:83
+msgid "Upload failed."
+msgstr "Échec du téléversement."
+
+#: templates/card_form.html:84
+msgid "Upload failed — please reload the page (logged out?)."
+msgstr "Échec du téléversement — veuillez recharger la page (déconnecté ?)."
+
+#: templates/card_form.html:85
+#, python-format
+msgid "Skipped %(num)s file(s) that are not audio."
+msgstr "%(num)s fichier(s) non audio ignoré(s)."
+
+#: templates/card_form.html:86
+msgid "Uploads are still running."
+msgstr "Des téléversements sont encore en cours."
+
+#: templates/card_form.html:91
+msgid ""
+"Switched off: the library is mounted read-only. To upload from the "
+"browser, set MEDIAHUB_MEDIA_ACCESS=rw in .env and restart MediaHub (see "
+"README)."
+msgstr ""
+"Désactivé : la médiathèque est montée en lecture seule. Pour téléverser "
+"depuis le navigateur, définissez MEDIAHUB_MEDIA_ACCESS=rw dans .env et "
+"redémarrez MediaHub (voir README)."
+
+#: templates/card_form.html:99
 msgid "Use folder"
 msgstr "Utiliser le dossier"
 
-#: templates/card_form.html:62
+#: templates/card_form.html:100
 msgid "No audio files here."
 msgstr "Aucun fichier audio ici."
 
-#: templates/card_form.html:63
+#: templates/card_form.html:101
+msgid ""
+"This folder has no audio files of its own, only subfolders. This play "
+"mode doesn't include them — pick a recursive one for that."
+msgstr ""
+"Ce dossier ne contient aucun fichier audio, seulement des sous-dossiers. "
+"Ce mode de lecture ne les prend pas en compte — choisissez un mode "
+"récursif."
+
+#: templates/card_form.html:102
 msgid "Remove"
 msgstr "Retirer"
 
-#: templates/card_form.html:64
+#: templates/card_form.html:103
 msgid "Could not list this folder (permission denied?)."
 msgstr "Ce dossier n'a pas pu être listé (accès refusé ?)."
 
-#: templates/card_form.html:66
+#: templates/card_form.html:105
 msgid ""
 "This play mode only supports one file — pick a different mode to select "
 "more."
@@ -373,7 +511,7 @@ msgstr ""
 "Ce mode de lecture ne prend en charge qu'un seul fichier — choisissez un "
 "autre mode pour en sélectionner plusieurs."
 
-#: templates/card_form.html:68
+#: templates/card_form.html:107
 msgid ""
 "Includes subfolders too (recursive play mode; depth configurable in "
 "Settings)."
@@ -381,15 +519,39 @@ msgstr ""
 "Inclut aussi les sous-dossiers (mode de lecture récursif ; profondeur "
 "configurable dans les paramètres)."
 
-#: templates/card_form.html:76
+#: templates/card_form.html:110
+msgid ""
+"This play mode plays a single folder, so files from another one can't be "
+"added. Pick a recursive play mode to combine folders."
+msgstr ""
+"Ce mode de lecture ne lit qu'un seul dossier : les fichiers d'un autre "
+"dossier ne peuvent pas être ajoutés. Choisissez un mode de lecture "
+"récursif pour combiner des dossiers."
+
+#: templates/card_form.html:111
+msgid ""
+"The selected files lie in several folders, but this play mode plays only "
+"one — the ESPuino would find nothing to play. Pick a recursive play mode,"
+" or keep files from a single folder."
+msgstr ""
+"Les fichiers sélectionnés se trouvent dans plusieurs dossiers, mais ce "
+"mode de lecture n'en lit qu'un seul — l'ESPuino ne trouverait rien à "
+"lire. Choisissez un mode de lecture récursif, ou ne conservez que des "
+"fichiers d'un seul dossier."
+
+#: templates/card_form.html:113
+msgid "Upload here"
+msgstr "Téléverser ici"
+
+#: templates/card_form.html:120
 msgid "Stream URL"
 msgstr "URL du flux"
 
-#: templates/card_form.html:83
+#: templates/card_form.html:127
 msgid "Write to these ESPuinos"
 msgstr "Écrire sur ces ESPuinos"
 
-#: templates/card_form.html:84
+#: templates/card_form.html:128
 msgid ""
 "Every ticked device gets its own independent assignment with the same "
 "content, so each one keeps its own play position and cache. Unticking "
@@ -401,20 +563,20 @@ msgstr ""
 "propre cache. Décocher ne supprime jamais rien — une attribution "
 "existante se retire avec « Supprimer » dans la liste des cartes."
 
-#: templates/card_form.html:89
+#: templates/card_form.html:133
 msgid "(the one you are editing)"
 msgstr "(celui que vous modifiez)"
 
-#: templates/card_form.html:95
+#: templates/card_form.html:139
 msgid "(already has this card)"
 msgstr "(possède déjà cette carte)"
 
-#: templates/card_form.html:103 templates/devices.html:35
+#: templates/card_form.html:147 templates/devices.html:35
 #: templates/settings.html:60
 msgid "Save"
 msgstr "Enregistrer"
 
-#: templates/card_form.html:104 templates/cards.html:147
+#: templates/card_form.html:148 templates/cards.html:147
 msgid "Cancel"
 msgstr "Annuler"
 
@@ -836,46 +998,3 @@ msgstr "Supprimer le mot de passe"
 #~ msgid "unknown"
 #~ msgstr "inconnu"
 
-#: app.py:470
-msgid ""
-"This play mode plays a single folder, but the selected files lie in "
-"%(num)s different ones. Choose a recursive play mode, or pick files from "
-"one folder only."
-msgstr ""
-"Ce mode de lecture ne lit qu'un seul dossier, mais les fichiers "
-"sélectionnés se trouvent dans %(num)s dossiers différents. Choisissez un "
-"mode de lecture récursif, ou ne sélectionnez que des fichiers d'un seul "
-"dossier."
-
-#: templates/card_form.html:71
-msgid ""
-"This play mode plays a single folder, so files from another one can't be "
-"added. Pick a recursive play mode to combine folders."
-msgstr ""
-"Ce mode de lecture ne lit qu'un seul dossier : les fichiers d'un autre "
-"dossier ne peuvent pas être ajoutés. Choisissez un mode de lecture "
-"récursif pour combiner des dossiers."
-
-#: templates/card_form.html:72
-msgid ""
-"The selected files lie in several folders, but this play mode plays only "
-"one — the ESPuino would find nothing to play. Pick a recursive play mode, "
-"or keep files from a single folder."
-msgstr ""
-"Les fichiers sélectionnés se trouvent dans plusieurs dossiers, mais ce "
-"mode de lecture n'en lit qu'un seul — l'ESPuino ne trouverait rien à lire. "
-"Choisissez un mode de lecture récursif, ou ne conservez que des fichiers "
-"d'un seul dossier."
-
-#: templates/card_form.html:47
-msgid "Clear selection"
-msgstr "Vider la sélection"
-
-#: templates/card_form.html:68
-msgid ""
-"This folder has no audio files of its own, only subfolders. This play mode "
-"doesn't include them — pick a recursive one for that."
-msgstr ""
-"Ce dossier ne contient aucun fichier audio, seulement des sous-dossiers. "
-"Ce mode de lecture ne les prend pas en compte — choisissez un mode "
-"récursif."

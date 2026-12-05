@@ -247,6 +247,11 @@
 			});
 		}
 
+		// Folders to open again when the tree is rebuilt after an upload, so
+		// the admin isn't thrown back to a collapsed root - and sees the files
+		// that just arrived.
+		var reopen = {};
+
 		function buildDirNode(path, name) {
 			var li = document.createElement("li");
 			li.className = "mt-dir";
@@ -283,6 +288,17 @@
 			row.appendChild(icon);
 			row.appendChild(nameSpan);
 			row.appendChild(useBtn);
+			// Only offered when the library is writable (media-upload.js).
+			if (labels.uploadHere) {
+				var uploadBtn = document.createElement("button");
+				uploadBtn.type = "button";
+				uploadBtn.className = "mt-use-btn";
+				uploadBtn.textContent = labels.uploadHere;
+				uploadBtn.addEventListener("click", function () {
+					root.dispatchEvent(new CustomEvent("mh:upload-target", { detail: { path: path } }));
+				});
+				row.appendChild(uploadBtn);
+			}
 			li.appendChild(row);
 			li.appendChild(children);
 
@@ -311,6 +327,10 @@
 
 			toggle.addEventListener("click", expand);
 			nameSpan.addEventListener("click", expand);
+
+			if (reopen[path]) {
+				expand();
+			}
 
 			useBtn.addEventListener("click", function () {
 				var originalLabel = useBtn.textContent;
@@ -400,14 +420,37 @@
 		tree.className = "mt-root";
 		root.appendChild(tree);
 
-		fetchListing("").then(function (data) {
-			renderChildren(tree, data);
-			updateUseFolderButtons();
-		}).catch(function () {
-			var error = document.createElement("li");
-			error.className = "mt-empty mt-error";
-			error.textContent = labels.listError;
-			tree.appendChild(error);
+		function loadTree() {
+			fetchListing("").then(function (data) {
+				renderChildren(tree, data);
+				updateUseFolderButtons();
+			}).catch(function () {
+				tree.innerHTML = "";
+				var error = document.createElement("li");
+				error.className = "mt-empty mt-error";
+				error.textContent = labels.listError;
+				tree.appendChild(error);
+			});
+		}
+
+		loadTree();
+
+		// Sent by media-upload.js once a batch of uploads is through. Keeps
+		// every folder open that was open, plus the one uploaded into.
+		root.addEventListener("mh:media-changed", function (event) {
+			reopen = {};
+			root.querySelectorAll(".mt-dir").forEach(function (li) {
+				var children = li.querySelector(".mt-children");
+				if (li.dataset.loaded === "true" && !children.hidden) {
+					reopen[li.dataset.path] = true;
+				}
+			});
+			var target = (event.detail && event.detail.path) || "";
+			var parts = target ? target.split("/") : [];
+			for (var i = 1; i <= parts.length; i++) {
+				reopen[parts.slice(0, i).join("/")] = true;
+			}
+			loadTree();
 		});
 
 		if (clearSelectionBtn) {

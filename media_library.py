@@ -1,15 +1,20 @@
-"""Read-only access to the media library under MEDIA_DIR.
+"""Access to the media library under MEDIA_DIR.
 
-MediaHub never copies or uploads audio files — the admin mounts their own
-existing library into the container (see docker-compose.yml) and only
-*points* cards at files/folders already there (concept: the hub is the
-source of truth for playMode and file list, not for the bytes themselves).
-This module resolves browser-supplied relative paths safely against the
-library root and lists/hashes files on demand.
+The admin mounts their own existing library into the container (see
+docker-compose.yml) and cards only *point* at files/folders there (concept:
+the hub is the source of truth for playMode and file list, not for the bytes
+themselves). This module resolves browser-supplied relative paths safely
+against the library root and lists/hashes files on demand.
+
+Writing is the exception, and opt-in: when the library is mounted writable
+(MEDIAHUB_MEDIA_ACCESS=rw), save_upload() lets the admin copy audio files
+into it from the browser - for a hub on a Raspberry Pi whose library lives on
+another computer. It only ever adds files, never replaces or deletes one.
 """
 
 import hashlib
 import os
+import tempfile
 
 # Extensions the ESPuino firmware actually recognizes as playable audio
 # (see `fileValid()` / `audioFileSufix` in src/SdCard.cpp). Playlist formats
@@ -135,3 +140,93 @@ def stat_and_hash(media_root, relpath):
 
     normalized = os.path.relpath(abs_path, os.path.realpath(media_root)).replace(os.sep, "/")
     return {"path": normalized, "size": size, "sha256": hasher.hexdigest()}
+
+
+class UploadError(Exception):
+    """An upload the library refused. `reason` is one of: "invalid_name",
+    "not_audio", "exists", "incomplete" - the caller turns it into a message."""
+
+    def __init__(self, reason):
+        super().__init__(reason)
+        self.reason = reason
+
+
+def is_writable(media_root):
+    """Whether files can be added to the library at all - False for the
+    default read-only mount, and for a writable one the container's user
+    doesn't own."""
+    return os.path.isdir(media_root) and os.access(media_root, os.W_OK | os.X_OK)
+
+
+def _clean_parts(relpath, allow_empty):
+    """Splits a browser-supplied relative path into its components, refusing
+    anything that isn't a plain name: "..", ".", empty segments in the middle,
+    backslashes, NUL, and names starting with "." (the listing hides those,
+    so an upload must not create files it would never show)."""
+    relpath = (relpath or "").strip().strip("/")
+    if not relpath:
+        if allow_empty:
+            return []
+        raise UploadError("invalid_name")
+    parts = relpath.split("/")
+    for part in parts:
+        if not part or part.startswith(".") or "\\" in part or "\0" in part or part != part.strip():
+            raise UploadError("invalid_name")
+    return parts
+
+
+def save_upload(media_root, target_dir, name, stream, length):
+    """Writes one uploaded file to <target_dir>/<name> inside media_root and
+    returns its library-relative path. `name` may itself contain subfolders
+    (a folder upload keeps its structure); missing folders are created.
+
+    Streams to a hidden temp file next to the target and only renames it into
+    place once all `length` bytes arrived, so an aborted upload never leaves a
+    truncated track behind for a card to pick. Never overwrites: a card stores
+    each file's size and hash, and silently swapping the bytes behind one
+    would break every ESPuino that already cached it.
+    """
+    parts = _clean_parts(target_dir, allow_empty=True) + _clean_parts(name, allow_empty=False)
+    if not is_audio_file(parts[-1]):
+        raise UploadError("not_audio")
+
+    relpath = "/".join(parts)
+    abs_path = resolve(media_root, relpath)
+    if abs_path is None:
+        raise UploadError("invalid_name")
+    if os.path.lexists(abs_path):
+        raise UploadError("exists")
+
+    parent = os.path.dirname(abs_path)
+    os.makedirs(parent, exist_ok=True)
+    # makedirs may have walked through a symlinked folder - check again where
+    # the file really ends up.
+    if resolve(media_root, os.path.relpath(parent, os.path.realpath(media_root))) is None:
+        raise UploadError("invalid_name")
+
+    fd, tmp_path = tempfile.mkstemp(dir=parent, prefix=".upload-", suffix=".part")
+    try:
+        written = 0
+        with os.fdopen(fd, "wb") as out:
+            while True:
+                chunk = stream.read(1024 * 1024)
+                if not chunk:
+                    break
+                out.write(chunk)
+                written += len(chunk)
+        if written != length:
+            raise UploadError("incomplete")
+        # mkstemp creates 0600; the file should be as readable as the rest of
+        # the library (e.g. for a Samba share of the same folder).
+        os.chmod(tmp_path, 0o644)
+        if os.path.lexists(abs_path):
+            raise UploadError("exists")
+        os.replace(tmp_path, abs_path)
+    except BaseException:
+        try:
+            os.unlink(tmp_path)
+        except OSError:
+            pass
+        raise
+
+    return relpath
