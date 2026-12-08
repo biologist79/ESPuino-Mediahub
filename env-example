@@ -3,7 +3,7 @@ MEDIAHUB_TAG=latest         # image version: latest = main branch, or a sha-... 
 MEDIAHUB_PORT=8080          # port where mediahub runs
 MEDIAHUB_DATA=./data        # Mediahub's database directory
 MEDIAHUB_MEDIA=./media      # where your audiofiles live
-MEDIAHUB_MEDIA_ACCESS=ro    # ro = read-only; rw = allow uploading files from the browser
+MEDIAHUB_MEDIA_ACCESS=ro    # ro = read-only; rw = allow uploading and deleting files from the browser
 MEDIAHUB_NAME=espuino-mediahub  # container name, e.g. for `docker logs <name>`
 MEDIAHUB_UID=33             # user Mediahub runs with
 MEDIAHUB_GID=33             # group Mediahub runs with

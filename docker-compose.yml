@@ -16,9 +16,9 @@ services:
       # Your own existing audio library, browsed and referenced in place —
       # point this at wherever your music/audiobook files already live.
       # Read-only by default, and then MediaHub never writes here. Set
-      # MEDIAHUB_MEDIA_ACCESS=rw in .env to upload files from the browser
-      # instead (e.g. a Pi whose library lives on another computer) - uploads
-      # only ever add files, they never replace or delete one.
+      # MEDIAHUB_MEDIA_ACCESS=rw in .env to upload and delete files from the
+      # browser instead (e.g. a Pi whose library lives on another computer).
+      # Uploads never replace a file, and nothing a card plays can be deleted.
       - "${MEDIAHUB_MEDIA:-./media}:/media:${MEDIAHUB_MEDIA_ACCESS:-ro}"
     environment:
       - MEDIAHUB_DATA=/data

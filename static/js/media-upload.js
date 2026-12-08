@@ -18,7 +18,8 @@
 		var folderInput = document.getElementById("upload-folder-input");
 		var listEl = document.getElementById("upload-list");
 		var summaryEl = document.getElementById("upload-summary");
-		var tree = document.getElementById("media-tree");
+		// The card form's tree, or the Media page's - whichever this page has.
+		var tree = document.getElementById("media-tree") || document.getElementById("media-manager");
 
 		var queue = [];
 		var busy = false;
@@ -92,7 +93,7 @@
 				var row = item.row;
 				var xhr = new XMLHttpRequest();
 				xhr.open("POST", uploadUrl + "?dir=" + encodeURIComponent(item.dir) + "&name=" + encodeURIComponent(item.name));
-				xhr.setRequestHeader("X-MediaHub-Upload", "1");
+				xhr.setRequestHeader("X-MediaHub-Write", "1");
 				xhr.setRequestHeader("Content-Type", "application/octet-stream");
 				row.status.textContent = labels.uploading;
 				row.bar.hidden = false;

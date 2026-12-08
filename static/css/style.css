@@ -829,3 +829,49 @@ input[type="file"]:focus,
 .duplicate-dialog .form-row {
 	margin-bottom: 20px;
 }
+
+/* --- Media page: library management --- */
+.media-section {
+	margin-bottom: 36px;
+}
+
+.media-section-head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 12px;
+	flex-wrap: wrap;
+	margin-bottom: 14px;
+}
+
+.media-section-head h2 {
+	margin: 0;
+	font-size: 1.15rem;
+}
+
+.library-card {
+	max-width: 760px;
+}
+
+.media-manager {
+	max-height: 520px;
+}
+
+.mt-size {
+	flex-shrink: 0;
+	font-size: .8rem;
+	font-variant-numeric: tabular-nums;
+}
+
+.mt-lock {
+	flex-shrink: 0;
+	width: 24px;
+	text-align: center;
+	cursor: help;
+}
+
+.mt-delete-btn:hover:not(:disabled) {
+	color: #dc2626;
+	background: color-mix(in srgb, #dc2626 10%, transparent);
+	border-color: color-mix(in srgb, #dc2626 45%, transparent);
+}

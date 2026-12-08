@@ -7,13 +7,15 @@ themselves). This module resolves browser-supplied relative paths safely
 against the library root and lists/hashes files on demand.
 
 Writing is the exception, and opt-in: when the library is mounted writable
-(MEDIAHUB_MEDIA_ACCESS=rw), save_upload() lets the admin copy audio files
-into it from the browser - for a hub on a Raspberry Pi whose library lives on
-another computer. It only ever adds files, never replaces or deletes one.
+(MEDIAHUB_MEDIA_ACCESS=rw), the admin can manage it from the browser - for a
+hub on a Raspberry Pi whose library lives on another computer. save_upload()
+adds files (never replacing one), delete_entry() removes a file or folder;
+the caller is responsible for not deleting anything a card still plays.
 """
 
 import hashlib
 import os
+import shutil
 import tempfile
 
 # Extensions the ESPuino firmware actually recognizes as playable audio
@@ -142,9 +144,10 @@ def stat_and_hash(media_root, relpath):
     return {"path": normalized, "size": size, "sha256": hasher.hexdigest()}
 
 
-class UploadError(Exception):
-    """An upload the library refused. `reason` is one of: "invalid_name",
-    "not_audio", "exists", "incomplete" - the caller turns it into a message."""
+class LibraryError(Exception):
+    """A write the library refused. `reason` is one of: "invalid_name",
+    "not_audio", "exists", "incomplete", "not_found" - the caller turns it
+    into a message."""
 
     def __init__(self, reason):
         super().__init__(reason)
@@ -167,11 +170,11 @@ def _clean_parts(relpath, allow_empty):
     if not relpath:
         if allow_empty:
             return []
-        raise UploadError("invalid_name")
+        raise LibraryError("invalid_name")
     parts = relpath.split("/")
     for part in parts:
         if not part or part.startswith(".") or "\\" in part or "\0" in part or part != part.strip():
-            raise UploadError("invalid_name")
+            raise LibraryError("invalid_name")
     return parts
 
 
@@ -188,21 +191,21 @@ def save_upload(media_root, target_dir, name, stream, length):
     """
     parts = _clean_parts(target_dir, allow_empty=True) + _clean_parts(name, allow_empty=False)
     if not is_audio_file(parts[-1]):
-        raise UploadError("not_audio")
+        raise LibraryError("not_audio")
 
     relpath = "/".join(parts)
     abs_path = resolve(media_root, relpath)
     if abs_path is None:
-        raise UploadError("invalid_name")
+        raise LibraryError("invalid_name")
     if os.path.lexists(abs_path):
-        raise UploadError("exists")
+        raise LibraryError("exists")
 
     parent = os.path.dirname(abs_path)
     os.makedirs(parent, exist_ok=True)
     # makedirs may have walked through a symlinked folder - check again where
     # the file really ends up.
     if resolve(media_root, os.path.relpath(parent, os.path.realpath(media_root))) is None:
-        raise UploadError("invalid_name")
+        raise LibraryError("invalid_name")
 
     fd, tmp_path = tempfile.mkstemp(dir=parent, prefix=".upload-", suffix=".part")
     try:
@@ -215,12 +218,12 @@ def save_upload(media_root, target_dir, name, stream, length):
                 out.write(chunk)
                 written += len(chunk)
         if written != length:
-            raise UploadError("incomplete")
+            raise LibraryError("incomplete")
         # mkstemp creates 0600; the file should be as readable as the rest of
         # the library (e.g. for a Samba share of the same folder).
         os.chmod(tmp_path, 0o644)
         if os.path.lexists(abs_path):
-            raise UploadError("exists")
+            raise LibraryError("exists")
         os.replace(tmp_path, abs_path)
     except BaseException:
         try:
@@ -230,3 +233,51 @@ def save_upload(media_root, target_dir, name, stream, length):
         raise
 
     return relpath
+
+
+def list_directory_detailed(media_root, relpath):
+    """Like list_directory(), but each file comes with its size - for the
+    library management on the Media page. Files whose size can't be read
+    are still listed, with size None."""
+    listing = list_directory(media_root, relpath)
+    if listing is None:
+        return None
+    base = resolve(media_root, relpath)
+    files = []
+    for name in listing["files"]:
+        try:
+            size = os.stat(os.path.join(base, name)).st_size
+        except OSError:
+            size = None
+        files.append({"name": name, "size": size})
+    return {"dirs": listing["dirs"], "files": files}
+
+
+def delete_entry(media_root, relpath):
+    """Permanently removes one audio file, or one folder with everything in
+    it, and returns "file" or "dir". The library root itself, hidden names
+    and non-audio files can't be targeted (the browser never shows them).
+
+    A symlink is removed as a link - resolve() would follow it, and the
+    target may be a folder the admin never meant to delete, or one outside
+    the library altogether. rmtree() likewise only unlinks symlinks it
+    meets inside a folder instead of descending into them.
+    """
+    parts = _clean_parts(relpath, allow_empty=False)
+    parent = resolve(media_root, "/".join(parts[:-1]))
+    if parent is None:
+        raise LibraryError("invalid_name")
+    abs_path = os.path.join(parent, parts[-1])
+
+    if os.path.islink(abs_path):
+        os.unlink(abs_path)
+        return "file"
+    if os.path.isdir(abs_path):
+        shutil.rmtree(abs_path)
+        return "dir"
+    if os.path.isfile(abs_path):
+        if not is_audio_file(abs_path):
+            raise LibraryError("not_audio")
+        os.remove(abs_path)
+        return "file"
+    raise LibraryError("not_found")

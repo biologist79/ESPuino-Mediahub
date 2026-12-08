@@ -16,7 +16,7 @@ this repository: two files are enough.
 The service runs (per default) as `www-data` (uid/gid `33:33`) rather than root. The container
 starts as root just long enough to hand `./data` — the only thing it writes to — to that user and
 then steps down to it, so there is no `chown` for you to run first. Point `./media` at wherever your
-existing audio library already lives — it's mounted read-only and MediaHub never writes to it. If
+existing audio library already lives — it's mounted read-only by default, and then MediaHub never writes to it. If
 you want to make any changes: don't edit docker-compose.yml directly - use .env instead.
 
 ```bash
@@ -35,10 +35,10 @@ denied" if the file itself isn't readable by uid `33`. If that happens,
 either `chmod -R o+rX /path/to/your/library` or set `MEDIAHUB_UID`/`MEDIAHUB_GID`
 in `.env` to the uid/gid that already owns your library (`id -u` / `id -g`).
 
-### Uploading from the browser
+### Uploading and deleting from the browser
 
 If your library lives on another computer than MediaHub — say, MediaHub runs on a Raspberry Pi and
-the audiobooks are on your desktop — you can upload them through the web UI instead of copying them
+the audiobooks are on your desktop — you can manage them through the web UI instead of copying them
 over by hand. It's off by default; switch it on in `.env` and restart:
 
 ```bash
@@ -46,11 +46,16 @@ MEDIAHUB_MEDIA_ACCESS=rw
 docker compose up -d
 ```
 
-The card assignment form then gets an *Upload from this computer* box (and an *Upload here* button
-on every folder in the library tree): pick single files or a whole folder, which keeps its
-subfolders. Only audio formats the ESPuino plays are accepted, and an existing file is never
-overwritten — cards store each file's hash, so swapping one silently would break the devices that
-cached it.
+The **Media** tab then becomes a small file manager for the library, and the card assignment form
+gets the same upload box:
+
+- **Upload** single files or a whole folder, which keeps its subfolders — into a target folder you
+  type, or via *Upload here* on any folder in the tree. Only audio formats the ESPuino plays are
+  accepted, and an existing file is never overwritten: cards store each file's hash, so swapping
+  one silently would break the devices that cached it.
+- **Delete** files or whole folders. This is permanent, and a folder goes with everything in it.
+  Anything a card still plays is locked (🔒, the tooltip names the cards) — change or delete those
+  cards first, so no ESPuino is ever handed a manifest pointing at files that are gone.
 
 The library has to be **writable** for uid `33` (or your `MEDIAHUB_UID`). A fresh, empty `./media`
 is taken care of automatically; for an existing folder either `sudo chown -R 33:33 /path/to/library`
@@ -106,7 +111,7 @@ compose up -d` takes over from `--build` and nothing else changes.
 - **Python 3.12 + Flask** (served by Gunicorn in the container), image based on `python:3.12-slim`.
 - **Published image**: `ghcr.io/biologist79/espuino-mediahub` for `amd64`, `arm64` and `arm/v7`, built and pushed by [`publish-image.yml`](.github/workflows/publish-image.yml) on every push to `main`.
 - **Framework-free frontend** — hand-written CSS in the ESPuino look (blue top bar, logo). Works offline, no CDN dependencies.
-- Two volumes: `./data` (devices/cards/assignments in a single `db.json`, read-write) and `./media` (your own existing audio library, mounted read-only by default — MediaHub browses and references it in place; with `MEDIAHUB_MEDIA_ACCESS=rw` it can also add files uploaded from the browser, never replacing or deleting any).
+- Two volumes: `./data` (devices/cards/assignments in a single `db.json`, read-write) and `./media` (your own existing audio library, mounted read-only by default — MediaHub browses and references it in place; with `MEDIAHUB_MEDIA_ACCESS=rw` it can also upload files from the browser and delete the ones no card uses).
 - Runs as non-root (`33:33` / `www-data`) by default — `entrypoint.sh` hands `/data` to that uid and drops privileges; see [Quick start](#quick-start).
 - **Multilingual** (DE/EN/FR) via Flask-Babel; language switcher top right, auto-detected via `Accept-Language`.
 - **Optional password** for the web UI (Settings page) — the ESPuino-facing API stays open regardless, since devices can't log in.
@@ -117,7 +122,7 @@ compose up -d` takes over from `--build` and nothing else changes.
 - **Cards & Assignments** (`/cards`): overview, assign/edit — pick files/folders from the mounted library via an inline tree browser (`static/js/media-browser.js`, modeled after the ESPuino web UI's own SD explorer) or set a webradio stream URL — force refresh (per card/all), delete.
 - **One card on several ESPuinos**: the assignment form lists the other known devices as tick boxes and writes the same content to each ticked one as its own independent assignment (own play position, own cache). Devices that already carry the card are pre-ticked so an edit doesn't let siblings drift apart. Unticking never deletes — that stays the explicit Delete button, because a delete may call `DELETE /rfid` on the device.
 - **New Cards**: filter at `/cards?pending=1` — cards registered on tap but not yet assigned (see concept §5.3). The card list and the dashboard refresh themselves: `static/js/live-cards.js` polls `GET /cards/state` every five seconds and reloads when the hub's card set changed, so a card tapped on an ESPuino appears without pressing F5. Polling rather than a server push is deliberate — Gunicorn runs two sync workers, and a held-open SSE stream per browser tab would starve the ESPuino-facing API. While a card ID is being typed or the duplicate dialog is open, a small banner offers the refresh instead of yanking the page away.
-- **Media** (`/media`): storage usage per card; `/media/browse?path=` is the JSON API backing the tree browser.
+- **Media** (`/media`): the library as a file tree with sizes and the cards using each entry — plus upload and delete when it is mounted writable (`static/js/media-manager.js`, `static/js/media-upload.js`) — and the storage usage per card. `/media/browse?path=` is the JSON API backing the card form's tree browser.
 - **Settings** (`/settings`): delete behavior lazy vs. secure (concept §13.1) — secure calls `DELETE /rfid` on the ESPuino and only removes the hub entry after a confirmed 200 response. Recursion depth for "use folder". Which devices an assignment pre-selects (only the one being edited, or all known ESPuinos) — a pre-selection only, never what gets written. Also: set/remove the optional hub password.
 - **MediaHub API**: `GET /<espId>/card/<cardId>/manifest.json` (manifest, or `pending` registration), `GET /media/<path>` (media files, path relative to the library root).
 

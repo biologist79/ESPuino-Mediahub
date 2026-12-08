@@ -5,37 +5,83 @@
 {% block content %}
 <section class="page-head">
 	<h1>{{ _('Media') }}</h1>
-	<p class="muted">{{ _('Storage usage per card. Uploads happen right in the card assignment form.') }}</p>
+	<p class="muted">{{ _('Your media library and the storage each card uses.') }}</p>
 </section>
 
-{% if not rows %}
-	<p class="empty-state">{{ _('No media files uploaded yet.') }}</p>
-{% else %}
-	<div class="table-wrap">
-		<table>
-			<thead>
-				<tr>
-					<th>{{ _('Card ID') }}</th>
-					<th>{{ _('Device') }}</th>
-					<th>{{ _('Name') }}</th>
-					<th>{{ _('Files') }}</th>
-					<th>{{ _('Size') }}</th>
-					<th></th>
-				</tr>
-			</thead>
-			<tbody>
-				{% for card, total_size, device_label in rows %}
-				<tr>
-					<td><code>{{ card.card_id }}</code></td>
-					<td>{{ device_label }}</td>
-					<td>{{ card.name or "—" }}</td>
-					<td>{{ card.files | length }}</td>
-					<td>{{ (total_size / 1048576) | round(1) }}&nbsp;MB</td>
-					<td><a class="btn btn-small" href="{{ url_for('assign_card', esp_id=card.esp_id, card_id=card.card_id) }}">{{ _('Manage') }}</a></td>
-				</tr>
-				{% endfor %}
-			</tbody>
-		</table>
+<section class="media-section">
+	<div class="media-section-head">
+		<h2>{{ _('Library') }}</h2>
+		{% if disk %}
+		<span class="muted">{{ _('%(free)s free of %(total)s', free=disk.free | filesizeformat, total=disk.total | filesizeformat) }}</span>
+		{% endif %}
 	</div>
-{% endif %}
+
+	<div class="form-card library-card">
+		{% include "_media_upload.html" %}
+
+		<div class="form-row">
+			<span class="form-label">{{ _('Files') }}</span>
+			{% if media_writable %}
+			<p class="muted">{{ _('Deleting is permanent. Files and folders a card still plays are locked — change or delete those cards first.') }}</p>
+			{% endif %}
+			<div id="media-manager" class="media-tree media-manager"
+				data-list-url="{{ url_for('media_manage_list') }}"
+				{% if media_writable %}data-delete-url="{{ url_for('media_delete') }}"{% endif %}></div>
+			<script type="application/json" id="media-manager-labels">
+				{{ {
+					"delete": _("Delete"),
+					"uploadHere": _("Upload here") if media_writable else "",
+					"emptyFolder": _("No audio files here."),
+					"listError": _("Could not list this folder (permission denied?)."),
+					"usedBy": _("Used by: %(cards)s", cards="{cards}"),
+					"confirmFile": _("Delete %(path)s permanently? This can't be undone.", path="{path}"),
+					"confirmFolder": _("Delete the folder %(path)s and everything in it permanently — including files that aren't audio? This can't be undone.", path="{path}"),
+					"deleteFailed": _("This could not be deleted."),
+					"notLoggedIn": _("Upload failed — please reload the page (logged out?).")
+				} | tojson }}
+			</script>
+		</div>
+	</div>
+</section>
+
+<section class="media-section">
+	<div class="media-section-head">
+		<h2>{{ _('Storage per card') }}</h2>
+	</div>
+	{% if not rows %}
+		<p class="empty-state">{{ _('No card has audio files assigned yet.') }}</p>
+	{% else %}
+		<div class="table-wrap">
+			<table>
+				<thead>
+					<tr>
+						<th>{{ _('Card ID') }}</th>
+						<th>{{ _('Device') }}</th>
+						<th>{{ _('Name') }}</th>
+						<th>{{ _('Files') }}</th>
+						<th>{{ _('Size') }}</th>
+						<th></th>
+					</tr>
+				</thead>
+				<tbody>
+					{% for card, total_size, device_label in rows %}
+					<tr>
+						<td><code>{{ card.card_id }}</code></td>
+						<td>{{ device_label }}</td>
+						<td>{{ card.name or "—" }}</td>
+						<td>{{ card.files | length }}</td>
+						<td>{{ (total_size / 1048576) | round(1) }}&nbsp;MB</td>
+						<td><a class="btn btn-small" href="{{ url_for('assign_card', esp_id=card.esp_id, card_id=card.card_id) }}">{{ _('Manage') }}</a></td>
+					</tr>
+					{% endfor %}
+				</tbody>
+			</table>
+		</div>
+	{% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/media-manager.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/media-upload.js') }}" defer></script>
 {% endblock %}

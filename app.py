@@ -517,9 +517,7 @@ def assign_card(esp_id, card_id):
         recursive_play_modes=list(manifest_lib.RECURSIVE_PLAY_MODES),
         single_folder_play_modes=list(manifest_lib.SINGLE_FOLDER_PLAY_MODES),
         gather_recursive_play_modes=list(manifest_lib.GATHER_RECURSIVE_PLAY_MODES),
-        media_writable=media_library.is_writable(MEDIA_DIR),
-        audio_extensions=sorted(media_library.AUDIO_EXTENSIONS),
-        audio_accept=",".join(sorted(media_library.AUDIO_EXTENSIONS)),
+        **_upload_context(),
     )
 
 
@@ -583,8 +581,18 @@ def manifest_preview(esp_id, card_id):
 
 
 # --------------------------------------------------------------------------
-# Web UI: media (per-card storage usage)
+# Web UI: media (library management, per-card storage usage)
 # --------------------------------------------------------------------------
+def _upload_context():
+    """What templates/_media_upload.html needs - shared by the Media page and
+    the card assignment form."""
+    return {
+        "media_writable": media_library.is_writable(MEDIA_DIR),
+        "audio_extensions": sorted(media_library.AUDIO_EXTENSIONS),
+        "audio_accept": ",".join(sorted(media_library.AUDIO_EXTENSIONS)),
+    }
+
+
 @app.route("/media")
 def media_overview():
     cards_by_key = store.list_cards()
@@ -599,7 +607,62 @@ def media_overview():
         if c["kind"] == "files" and c.get("files")
     ]
     rows.sort(key=lambda row: row[1], reverse=True)
-    return render_template("media.html", rows=rows)
+    try:
+        disk = shutil.disk_usage(MEDIA_DIR)
+    except OSError:
+        disk = None
+    return render_template("media.html", rows=rows, disk=disk, **_upload_context())
+
+
+def _library_usage():
+    """Every card that plays files, as (label, its file paths, its play
+    root) - what decides whether a library entry may be deleted."""
+    devices_by_id = store.list_devices()
+    usage = []
+    for card in store.list_cards().values():
+        paths = {f["path"] for f in card.get("files", [])}
+        if card["kind"] != "files" or not paths:
+            continue
+        device = devices_by_id.get(card["esp_id"], {}).get("alias") or card["esp_id"]
+        label = f"{card.get('name') or card['card_id']} ({device})"
+        usage.append((label, paths, card.get("play_root") or ""))
+    return usage
+
+
+def _used_by(usage, relpath, is_dir):
+    """Labels of the cards that would lose files if relpath went away."""
+    if not is_dir:
+        return sorted(label for label, paths, _root in usage if relpath in paths)
+    prefix = relpath + "/"
+    return sorted(
+        label
+        for label, paths, root in usage
+        if root == relpath or root.startswith(prefix) or any(p.startswith(prefix) for p in paths)
+    )
+
+
+@app.route("/media/manage")
+def media_manage_list():
+    """Directory listing for the library management on the Media page
+    (static/js/media-manager.js): like /media/browse, plus file sizes and,
+    for every entry, the cards that use it - those can't be deleted."""
+    relpath = (request.args.get("path", "") or "").strip("/")
+    listing = media_library.list_directory_detailed(MEDIA_DIR, relpath)
+    if listing is None:
+        abort(404)
+    usage = _library_usage()
+
+    def child(name):
+        return f"{relpath}/{name}" if relpath else name
+
+    return jsonify(
+        path=relpath,
+        dirs=[{"name": d, "used_by": _used_by(usage, child(d), True)} for d in listing["dirs"]],
+        files=[
+            {"name": f["name"], "size": f["size"], "used_by": _used_by(usage, child(f["name"]), False)}
+            for f in listing["files"]
+        ],
+    )
 
 
 @app.route("/media/browse")
@@ -626,8 +689,45 @@ def media_browse_recursive():
     return jsonify(path=relpath.strip("/"), files=files)
 
 
-def _upload_error(message, status):
+def _library_error(message, status):
     return jsonify(ok=False, error=message), status
+
+
+def _check_library_write():
+    """Shared guard of the two endpoints that change the library. The custom
+    header is the CSRF guard - a cross-site page can't set it without a CORS
+    preflight this app never answers. Returns an error response, or None."""
+    if request.headers.get("X-MediaHub-Write") != "1":
+        abort(400)
+    if not media_library.is_writable(MEDIA_DIR):
+        return _library_error(
+            _("The media library is read-only. Set MEDIAHUB_MEDIA_ACCESS=rw in .env to allow changes."),
+            403,
+        )
+    return None
+
+
+def _library_failure(e, action):
+    """Turns a refused or failed library write into its JSON response."""
+    if isinstance(e, media_library.LibraryError):
+        messages = {
+            "invalid_name": (_("This file or folder name can't be used."), 400),
+            "not_audio": (_("Not an audio file the ESPuino can play."), 415),
+            "exists": (_("A file with this name already exists — it was left unchanged."), 409),
+            "incomplete": (_("The upload was interrupted."), 400),
+            "not_found": (_("This file or folder no longer exists."), 404),
+        }
+        return _library_error(*messages[e.reason])
+    if e.errno == errno.ENOSPC:
+        return _library_error(_("Not enough free disk space for this file."), 507)
+    if e.errno in (errno.EACCES, errno.EPERM, errno.EROFS):
+        return _library_error(
+            _("Permission denied — the container's user may not write to this folder."), 403
+        )
+    app.logger.exception("%s failed", action)
+    if action == "delete":
+        return _library_error(_("This could not be deleted."), 500)
+    return _library_error(_("The file could not be saved."), 500)
 
 
 @app.route("/media/upload", methods=["POST"])
@@ -636,22 +736,15 @@ def media_upload():
     see MEDIAHUB_MEDIA_ACCESS). The body is the raw file, not a multipart
     form: the browser sends one request per file, so the progress bar is
     per file, nothing is spooled to a temp copy first, and one request stays
-    well inside gunicorn's --timeout even for a large audiobook.
-
-    The custom header is the CSRF guard - a cross-site page can't set it
-    without a CORS preflight this app never answers."""
-    if request.headers.get("X-MediaHub-Upload") != "1":
-        abort(400)
-    if not media_library.is_writable(MEDIA_DIR):
-        return _upload_error(
-            _("The media library is read-only. Set MEDIAHUB_MEDIA_ACCESS=rw in .env to allow uploads."),
-            403,
-        )
+    well inside gunicorn's --timeout even for a large audiobook."""
+    refused = _check_library_write()
+    if refused:
+        return refused
     length = request.content_length
     if length is None:
-        return _upload_error(_("The upload did not say how large it is."), 411)
+        return _library_error(_("The upload did not say how large it is."), 411)
     if shutil.disk_usage(MEDIA_DIR).free < length:
-        return _upload_error(_("Not enough free disk space for this file."), 507)
+        return _library_error(_("Not enough free disk space for this file."), 507)
 
     try:
         path = media_library.save_upload(
@@ -661,24 +754,40 @@ def media_upload():
             request.stream,
             length,
         )
-    except media_library.UploadError as e:
-        messages = {
-            "invalid_name": (_("This file or folder name can't be used."), 400),
-            "not_audio": (_("Not an audio file the ESPuino can play."), 415),
-            "exists": (_("A file with this name already exists — it was left unchanged."), 409),
-            "incomplete": (_("The upload was interrupted."), 400),
-        }
-        return _upload_error(*messages[e.reason])
-    except OSError as e:
-        if e.errno == errno.ENOSPC:
-            return _upload_error(_("Not enough free disk space for this file."), 507)
-        if e.errno in (errno.EACCES, errno.EPERM, errno.EROFS):
-            return _upload_error(
-                _("Permission denied — the container's user may not write to this folder."), 403
-            )
-        app.logger.exception("upload failed")
-        return _upload_error(_("The file could not be saved."), 500)
+    except (media_library.LibraryError, OSError) as e:
+        return _library_failure(e, "upload")
     return jsonify(ok=True, path=path)
+
+
+@app.route("/media/delete", methods=["POST"])
+def media_delete():
+    """Permanently removes one file or folder from the library - unless a
+    card still plays it (or, for a folder, anything inside it). Deleting
+    those would hand the ESPuino a manifest pointing at files that are gone;
+    the assignment has to change first."""
+    refused = _check_library_write()
+    if refused:
+        return refused
+    relpath = (request.args.get("path", "") or "").strip().strip("/")
+    if not relpath:
+        return _library_error(_("This file or folder name can't be used."), 400)
+
+    # Both checks regardless of what relpath is: a symlinked folder is
+    # removed as a link, but the cards reaching files through it would
+    # lose them all the same.
+    usage = _library_usage()
+    used_by = sorted(set(_used_by(usage, relpath, False)) | set(_used_by(usage, relpath, True)))
+    if used_by:
+        return _library_error(
+            _("Still used by: %(cards)s. Change or delete these cards first.", cards=", ".join(used_by)),
+            409,
+        )
+
+    try:
+        kind = media_library.delete_entry(MEDIA_DIR, relpath)
+    except (media_library.LibraryError, OSError) as e:
+        return _library_failure(e, "delete")
+    return jsonify(ok=True, path=relpath, kind=kind)
 
 
 # --------------------------------------------------------------------------
