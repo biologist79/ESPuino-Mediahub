@@ -17,10 +17,11 @@ It knows nothing the hub itself does not know: devices, cards and their
 assignments. Whatever a client does above that — plan, order, queue, print —
 is the client's own business and none of this surface's.
 
-Auth is a shared secret (`MEDIAHUB_API_SECRET`), carried as
-`Authorization: Bearer <secret>` on reads as well as writes. It is not the
-admin password: this API is written for machines on the same network, so it
-stays reachable with the secret alone even when the UI password is set. A hub
+Auth is a shared secret, carried as `Authorization: Bearer <secret>` on reads
+as well as writes. It is created on the hub's API page (`/api-docs`), or set by
+the deployment as `MEDIAHUB_API_SECRET`, which then wins. It is not the admin
+password: this API is written for machines on the same network, so it stays
+reachable with the secret alone even when the UI password is set. A hub
 without a secret serves no API at all, because an unauthenticated write
 endpoint is worse than a missing one.
 
@@ -31,6 +32,7 @@ The surface itself, and what a client may expect of it, is written down in
 import hmac
 import json
 import os
+import secrets
 
 from flask import Blueprint, jsonify, request
 
@@ -40,9 +42,9 @@ import manifest as manifest_lib
 #: how new the hub's API is instead of inferring it from a 404.
 API_VERSION = 1
 
-#: Where the shared secret comes from. The hub's other settings are environment
-#: variables too (see env-example), and a secret belongs in the deployment
-#: rather than in the database next to the data it protects.
+#: Where a secret set by the deployment comes from. It wins over a key created
+#: on the hub's API page, so an operator who manages the hub through its
+#: environment keeps control, and a hub set up that way behaves as before.
 SECRET_ENV = "MEDIAHUB_API_SECRET"
 
 
@@ -58,12 +60,12 @@ def build(store, read_assignment):
     # -- auth -------------------------------------------------------------
     @api.before_request
     def _require_secret():
-        secret = _configured_secret()
+        secret = active_secret(store)
         if not secret:
             return _error(
                 503,
                 "no_api_secret",
-                f"this hub serves no API: set {SECRET_ENV} in its environment and restart it",
+                f"this hub serves no API: switch it on on the hub's /api-docs page, or set {SECRET_ENV}",
             )
         header = request.headers.get("Authorization", "")
         if not header:
@@ -186,14 +188,34 @@ def build(store, read_assignment):
     return api
 
 
-def is_enabled():
-    """Whether this hub serves the API at all, i.e. whether a secret is set."""
-    return bool(_configured_secret())
-
-
-def _configured_secret():
-    """The secret this hub answers to, or an empty string when it serves no API."""
+def env_secret():
+    """The secret set in the environment, or an empty string."""
     return os.environ.get(SECRET_ENV, "").strip()
+
+
+def active_secret(store):
+    """The secret this hub answers to, or an empty string when it serves no
+    API: the environment's if set, otherwise the key created on the API page."""
+    return env_secret() or (store.get_settings().get("api_secret") or "").strip()
+
+
+def secret_source(store):
+    """Where the active secret comes from: "env", "hub", or None (API off)."""
+    if env_secret():
+        return "env"
+    if active_secret(store):
+        return "hub"
+    return None
+
+
+def is_enabled(store):
+    """Whether this hub serves the API at all."""
+    return bool(active_secret(store))
+
+
+def new_secret():
+    """A fresh key for the API page: 43 URL-safe characters, 256 bits."""
+    return secrets.token_urlsafe(32)
 
 
 def _selected_paths(form):

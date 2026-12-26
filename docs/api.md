@@ -18,14 +18,25 @@ happened, in a shape a program can branch on.
 
 ## Auth
 
-A shared secret, in the environment as `MEDIAHUB_API_SECRET` (see
-`env-example`), carried on **every** call — reads included:
+A shared secret, carried on **every** call — reads included. There are two
+ways to give a hub one:
+
+- **On the hub's API page** (`/api-docs`, linked from the overview and from
+  Settings): "Switch API on" creates a random key and shows it there, with
+  buttons to create a new one or to switch the API off again. The key is kept
+  in `db.json` in plain text, so it can be looked up again; the hub password
+  protects the page that shows it.
+- **In the environment** as `MEDIAHUB_API_SECRET` (see `env-example`). If set,
+  it wins over a key from the API page, and that page only says that the key
+  is managed in the environment.
+
+The call carries it as:
 
 ```
 Authorization: Bearer <secret>
 ```
 
-- **No secret configured means no API**: every `/api/` path answers `503`
+- **No secret means no API**: every `/api/` path answers `503`
   `no_api_secret`. That is the default, and deliberate: an unauthenticated
   write endpoint on a household LAN is worse than a missing one.
 - **It is not the hub password.** The API is written for machines on the same
@@ -210,7 +221,7 @@ This surface is additive, and the hub's existing users are untouched by it:
   read through the same function the API uses.
 - The stored data gains nothing: no new field, no migration. A card written
   through the API is the same record a card written through the form is.
-- A hub with `MEDIAHUB_API_SECRET` unset behaves exactly like a hub before this
+- A hub whose API was never switched on behaves exactly like a hub before this
   existed, apart from answering `503` under `/api/`.
 
 The API's own version is `1` (`GET /api/info`). Anything a client may come to

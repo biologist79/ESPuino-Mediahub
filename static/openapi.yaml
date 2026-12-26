@@ -9,9 +9,10 @@ info:
     what this API deliberately does not do, is in docs/api.md in the
     repository. A running hub shows this description on its `/api-docs` page.
 
-    The API is off by default. It is only served when `MEDIAHUB_API_SECRET`
-    is set in the hub's environment; every call, reads included, then carries
-    `Authorization: Bearer <secret>`. The secret is independent of the
+    The API is off by default. It is switched on on the hub's API page
+    (`/api-docs`), which creates a key, or by setting `MEDIAHUB_API_SECRET`
+    in the hub's environment, which then wins. Every call, reads included,
+    carries `Authorization: Bearer <key>`. The key is independent of the
     optional UI password.
 
     `info.version` matches the `api` field of `GET /api/info`.
@@ -225,7 +226,7 @@ components:
     bearerSecret:
       type: http
       scheme: bearer
-      description: "The hub's `MEDIAHUB_API_SECRET`, sent as `Authorization: Bearer <secret>`."
+      description: "The key from the hub's API page, or its `MEDIAHUB_API_SECRET`, sent as `Authorization: Bearer <key>`."
 
   responses:
     Unauthorized:
@@ -238,14 +239,14 @@ components:
             error: bad_secret
             message: the Authorization header must read 'Bearer <secret>', with this hub's secret
     NoApiSecret:
-      description: "`no_api_secret`: this hub serves no API because `MEDIAHUB_API_SECRET` is not set."
+      description: "`no_api_secret`: this hub serves no API: it was not switched on on the API page, and `MEDIAHUB_API_SECRET` is not set."
       content:
         application/json:
           schema:
             $ref: "#/components/schemas/Error"
           example:
             error: no_api_secret
-            message: "this hub serves no API: set MEDIAHUB_API_SECRET in its environment and restart it"
+            message: "this hub serves no API: switch it on on the hub's /api-docs page, or set MEDIAHUB_API_SECRET"
 
   schemas:
     Timestamp:

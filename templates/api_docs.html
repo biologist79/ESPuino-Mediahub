@@ -1,19 +1,54 @@
 {% extends "base.html" %}
-{% block title %}{{ _('API documentation') }} · ESPuino MediaHub{% endblock %}
+{% block title %}{{ _('API for tools') }} · ESPuino MediaHub{% endblock %}
 {% block head %}
 	<link rel="stylesheet" href="{{ url_for('static', filename='vendor/swagger-ui/swagger-ui.css') }}">
 {% endblock %}
 {% block content %}
 <section class="page-head">
-	<h1>{{ _('API documentation') }}</h1>
-	<p class="muted">{{ _('The interface for tools that work with the hub without a browser, such as programs for card covers or card printing. To try a call, choose “Authorize”, enter the hub\'s API secret and open a call with “Try it out”. The secret is only kept in this browser tab.') }}</p>
+	<h1>{{ _('API for tools') }}</h1>
+	<p class="muted">{{ _('Programs such as tools for card covers or card printing can read devices and cards and assign cards through the hub\'s API. They identify themselves with a key, which is independent of the hub password.') }}</p>
 </section>
 
-{% if not api_enabled %}
-<div class="flash flash-info api-docs-off">
-	{{ _('The API is switched off on this hub: calls answer “no_api_secret”. To switch it on, set MEDIAHUB_API_SECRET in the hub\'s environment (.env) and restart the container.') }}
+<div class="form-card api-panel">
+	{% if api_source == 'env' %}
+	<p class="api-status"><strong>{{ _('Switched on.') }}</strong>
+		{{ _('The key is set in the hub\'s environment (MEDIAHUB_API_SECRET) and is managed there.') }}</p>
+	{% elif api_source == 'hub' %}
+	<p class="api-status"><strong>{{ _('Switched on.') }}</strong>
+		{{ _('Enter this key in the tool you want to connect:') }}</p>
+	<div class="api-key-row">
+		<input type="text" id="api-key" class="api-key" value="{{ api_key }}" readonly
+			aria-label="{{ _('API key') }}" spellcheck="false">
+		<button type="button" class="btn btn-secondary" id="api-key-copy"
+			data-done="{{ _('Copied') }}">{{ _('Copy') }}</button>
+	</div>
+	<div class="form-actions">
+		<form method="post" action="{{ url_for('api_enable') }}" class="confirm-form"
+			data-confirm="{{ _('Create a new key? Tools that use the current key stop working until they get the new one.') }}">
+			<button class="btn btn-secondary" type="submit">{{ _('Create new key') }}</button>
+		</form>
+		<form method="post" action="{{ url_for('api_disable') }}" class="confirm-form"
+			data-confirm="{{ _('Switch the API off? Connected tools stop working.') }}">
+			<button class="btn btn-danger" type="submit">{{ _('Switch API off') }}</button>
+		</form>
+	</div>
+	{% else %}
+	<p class="api-status"><strong>{{ _('Switched off.') }}</strong>
+		{{ _('Switching it on creates a key that you enter in the tool you want to connect.') }}</p>
+	<form method="post" action="{{ url_for('api_enable') }}" class="form-actions">
+		<button class="btn" type="submit">{{ _('Switch API on') }}</button>
+	</form>
+	{% endif %}
+
+	{% if api_source == 'hub' and not hub_password_set %}
+	<p class="api-hint muted">{{ _('The hub has no password, so anyone on your network can open this page and see the key. You can set a password under Settings.') }}</p>
+	{% endif %}
 </div>
-{% endif %}
+
+<section class="page-head">
+	<h2>{{ _('API documentation') }}</h2>
+	<p class="muted">{{ _('To try a call, choose “Authorize”, enter the key and open a call with “Try it out”. The key is only kept in this browser tab.') }}</p>
+</section>
 
 <div id="swagger-ui" data-spec-url="{{ url_for('static', filename='openapi.yaml') }}"></div>
 {% endblock %}

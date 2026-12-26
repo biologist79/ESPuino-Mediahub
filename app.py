@@ -160,6 +160,7 @@ def index():
         pending_count=pending_count,
         assigned_count=assigned_count,
         total_bytes=total_bytes,
+        api_enabled=api.is_enabled(store),
     )
 
 
@@ -675,15 +676,46 @@ def settings():
 
         flash(_("Settings saved."), "success")
         return redirect(url_for("settings"))
-    return render_template("settings.html", settings=store.get_settings(), api_enabled=api.is_enabled())
+    return render_template("settings.html", settings=store.get_settings(), api_source=api.secret_source(store))
 
 
 @app.route("/api-docs")
 def api_docs():
-    """The API description (static/openapi.yaml) in Swagger UI. Deliberately
-    not under /api/: those paths want the API secret, which a browser opening
-    a page does not send. Behind the UI password like every admin page."""
-    return render_template("api_docs.html", api_enabled=api.is_enabled())
+    """The hub's API page: switch the API on or off, show its key, and the
+    description (static/openapi.yaml) in Swagger UI. Deliberately not under
+    /api/: those paths want the API secret, which a browser opening a page
+    does not send. Behind the UI password like every admin page."""
+    settings = store.get_settings()
+    return render_template(
+        "api_docs.html",
+        api_source=api.secret_source(store),
+        api_key=settings.get("api_secret") or "",
+    )
+
+
+@app.route("/api-docs/enable", methods=["POST"])
+def api_enable():
+    # Also "create a new key": the old one stops working right away.
+    if api.env_secret():
+        flash(_("The API key is set in the hub's environment and can only be changed there."), "error")
+        return redirect(url_for("api_docs"))
+    renewing = bool(store.get_settings().get("api_secret"))
+    store.set_api_secret(api.new_secret())
+    if renewing:
+        flash(_("New API key created. Tools that used the old key need the new one."), "success")
+    else:
+        flash(_("API switched on."), "success")
+    return redirect(url_for("api_docs"))
+
+
+@app.route("/api-docs/disable", methods=["POST"])
+def api_disable():
+    if api.env_secret():
+        flash(_("The API key is set in the hub's environment and can only be changed there."), "error")
+        return redirect(url_for("api_docs"))
+    store.set_api_secret(None)
+    flash(_("API switched off."), "success")
+    return redirect(url_for("api_docs"))
 
 
 @app.route("/settings/password", methods=["POST"])

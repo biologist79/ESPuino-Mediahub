@@ -85,19 +85,20 @@
 
 <section class="page-head">
 	<h1>{{ _('API for tools') }}</h1>
-	<p class="muted">{{ _('Programs such as tools for card covers or card printing can read devices and cards and assign cards through the hub\'s API. It has its own secret and is independent of the hub password.') }}</p>
+	<p class="muted">{{ _('Programs such as tools for card covers or card printing can read devices and cards and assign cards through the hub\'s API. They identify themselves with a key, which is independent of the hub password.') }}</p>
 </section>
 
 <div class="form-card">
 	<p class="api-status">
-		{% if api_enabled %}
-		<strong>{{ _('Switched on.') }}</strong> {{ _('MEDIAHUB_API_SECRET is set; tools use it as their access key.') }}
+		{% if api_source %}
+		<strong>{{ _('Switched on.') }}</strong>
+		{% if api_source == 'env' %}{{ _('The key is set in the hub\'s environment (MEDIAHUB_API_SECRET) and is managed there.') }}{% endif %}
 		{% else %}
-		<strong>{{ _('Switched off.') }}</strong> {{ _('To switch it on, set MEDIAHUB_API_SECRET in the hub\'s environment (.env) and restart the container.') }}
+		<strong>{{ _('Switched off.') }}</strong>
 		{% endif %}
 	</p>
 	<div class="form-actions">
-		<a class="btn btn-secondary" href="{{ url_for('api_docs') }}">{{ _('Open API documentation') }}</a>
+		<a class="btn btn-secondary" href="{{ url_for('api_docs') }}">{{ _('Open the API page') }}</a>
 	</div>
 </div>
 {% endblock %}

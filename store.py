@@ -40,6 +40,12 @@ _DEFAULT_DB = {
         # pre-selection, never what is actually written — that is whatever
         # boxes are ticked when saving.
         "default_assign_scope": "reporting",  # "reporting" | "all"
+        # Key for the API under /api/, created on the hub's API page. None =
+        # switched off. MEDIAHUB_API_SECRET in the environment wins over it
+        # (see api.active_secret). Kept in plain text on purpose, so it can
+        # be looked up again when another tool is set up; the UI password
+        # protects the page that shows it.
+        "api_secret": None,
     },
     "devices": {},
     "cards": {},
@@ -356,6 +362,15 @@ class Store:
         def mutate(data):
             data["settings"]["recursion_depth"] = depth
             return depth
+
+        return self._mutate(mutate)
+
+    def set_api_secret(self, secret):
+        """secret is None to switch the API off (unless the environment sets one)."""
+
+        def mutate(data):
+            data["settings"]["api_secret"] = secret
+            return secret
 
         return self._mutate(mutate)
 

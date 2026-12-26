@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 11:49+0100\n"
+"POT-Creation-Date: 2026-12-26 12:05+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -28,12 +28,12 @@ msgid_plural "%(num)s devices"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app.py:176
+#: app.py:177
 #, python-format
 msgid "Delete ESPuino %(esp_id)s?"
 msgstr ""
 
-#: app.py:178
+#: app.py:179
 #, python-format
 msgid ""
 "There is still %(num)s card assignment for this ESPuino, which must be "
@@ -46,79 +46,79 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: app.py:204
+#: app.py:205
 msgid "Alias saved."
 msgstr ""
 
-#: app.py:214
+#: app.py:215
 #, python-format
 msgid ""
 "Device %(esp_id)s and its %(num)s card assignment(s) deleted (locally in "
 "MediaHub only)."
 msgstr ""
 
-#: app.py:216
+#: app.py:217
 #, python-format
 msgid "Device %(esp_id)s deleted."
 msgstr ""
 
-#: app.py:225 templates/card_form.html:29
+#: app.py:226 templates/card_form.html:29
 msgid "Webradio"
 msgstr ""
 
-#: app.py:228
+#: app.py:229
 #, python-format
 msgid "%(num)s file"
 msgid_plural "%(num)s files"
 msgstr[0] ""
 msgstr[1] ""
 
-#: app.py:355
+#: app.py:356
 msgid "Card ID must be exactly 12 digits."
 msgstr ""
 
-#: app.py:359
+#: app.py:360
 msgid "Please choose a known ESPuino."
 msgstr ""
 
-#: app.py:368 app.py:388
+#: app.py:369 app.py:389
 #, python-format
 msgid "Card %(id)s is already assigned on this ESPuino — opening it for editing."
 msgstr ""
 
-#: app.py:382
+#: app.py:383
 msgid "Please choose a different, known ESPuino."
 msgstr ""
 
-#: app.py:403
+#: app.py:404
 #, python-format
 msgid "Card %(id)s duplicated to %(esp_id)s."
 msgstr ""
 
-#: app.py:426
+#: app.py:427
 msgid "A stream URL is required for webradio."
 msgstr ""
 
-#: app.py:434
+#: app.py:435
 msgid "Please choose a valid play mode."
 msgstr ""
 
-#: app.py:452
+#: app.py:453
 #, python-format
 msgid ""
 "Some selected files could not be used (missing, or not readable by the "
 "container's user) and were skipped: %(paths)s"
 msgstr ""
 
-#: app.py:459
+#: app.py:460
 msgid "At least one audio file is required."
 msgstr ""
 
-#: app.py:464
+#: app.py:465
 msgid "This play mode only supports a single file — please select just one."
 msgstr ""
 
-#: app.py:477
+#: app.py:478
 #, python-format
 msgid ""
 "This play mode plays a single folder, but the selected files lie in "
@@ -126,59 +126,75 @@ msgid ""
 "one folder only."
 msgstr ""
 
-#: app.py:526
+#: app.py:527
 #, python-format
 msgid "Card %(id)s assigned."
 msgstr ""
 
-#: app.py:529
+#: app.py:530
 #, python-format
 msgid "Card %(id)s assigned on %(num)s ESPuinos."
 msgstr ""
 
-#: app.py:553
+#: app.py:554
 #, python-format
 msgid "Force refresh triggered for card %(id)s."
 msgstr ""
 
-#: app.py:560
+#: app.py:561
 #, python-format
 msgid "Force refresh triggered for all %(num)s cards."
 msgstr ""
 
-#: app.py:579
+#: app.py:580
 #, python-format
 msgid ""
 "Secure delete: ESPuino (%(esp_id)s) did not confirm the deletion. Card "
 "was kept, please retry."
 msgstr ""
 
-#: app.py:592
+#: app.py:593
 #, python-format
 msgid "Card %(id)s deleted (%(mode)s)."
 msgstr ""
 
-#: app.py:673
+#: app.py:674
 msgid "Recursion depth must be between 0 and 20."
 msgstr ""
 
-#: app.py:676
+#: app.py:677
 msgid "Settings saved."
 msgstr ""
 
-#: app.py:694
-msgid "Please enter a password."
+#: app.py:700 app.py:714
+msgid "The API key is set in the hub's environment and can only be changed there."
 msgstr ""
 
-#: app.py:696
-msgid "Passwords do not match."
-msgstr ""
-
-#: app.py:699
-msgid "Hub password set."
+#: app.py:705
+msgid "New API key created. Tools that used the old key need the new one."
 msgstr ""
 
 #: app.py:707
+msgid "API switched on."
+msgstr ""
+
+#: app.py:717
+msgid "API switched off."
+msgstr ""
+
+#: app.py:726
+msgid "Please enter a password."
+msgstr ""
+
+#: app.py:728
+msgid "Passwords do not match."
+msgstr ""
+
+#: app.py:731
+msgid "Hub password set."
+msgstr ""
+
+#: app.py:739
 msgid "Hub password removed."
 msgstr ""
 
@@ -238,23 +254,91 @@ msgstr ""
 msgid "Random subfolder (shuffled)"
 msgstr ""
 
-#: templates/api_docs.html:2 templates/api_docs.html:8
+#: templates/api_docs.html:2 templates/api_docs.html:8 templates/index.html:46
+#: templates/settings.html:87
+msgid "API for tools"
+msgstr ""
+
+#: templates/api_docs.html:9 templates/settings.html:88
+msgid ""
+"Programs such as tools for card covers or card printing can read devices "
+"and cards and assign cards through the hub's API. They identify "
+"themselves with a key, which is independent of the hub password."
+msgstr ""
+
+#: templates/api_docs.html:14 templates/api_docs.html:17
+#: templates/settings.html:94
+msgid "Switched on."
+msgstr ""
+
+#: templates/api_docs.html:15 templates/settings.html:95
+msgid ""
+"The key is set in the hub's environment (MEDIAHUB_API_SECRET) and is "
+"managed there."
+msgstr ""
+
+#: templates/api_docs.html:18
+msgid "Enter this key in the tool you want to connect:"
+msgstr ""
+
+#: templates/api_docs.html:21
+msgid "API key"
+msgstr ""
+
+#: templates/api_docs.html:23
+msgid "Copied"
+msgstr ""
+
+#: templates/api_docs.html:23
+msgid "Copy"
+msgstr ""
+
+#: templates/api_docs.html:27
+msgid ""
+"Create a new key? Tools that use the current key stop working until they "
+"get the new one."
+msgstr ""
+
+#: templates/api_docs.html:28
+msgid "Create new key"
+msgstr ""
+
+#: templates/api_docs.html:31
+msgid "Switch the API off? Connected tools stop working."
+msgstr ""
+
+#: templates/api_docs.html:32
+msgid "Switch API off"
+msgstr ""
+
+#: templates/api_docs.html:36 templates/settings.html:97
+msgid "Switched off."
+msgstr ""
+
+#: templates/api_docs.html:37
+msgid ""
+"Switching it on creates a key that you enter in the tool you want to "
+"connect."
+msgstr ""
+
+#: templates/api_docs.html:39
+msgid "Switch API on"
+msgstr ""
+
+#: templates/api_docs.html:44
+msgid ""
+"The hub has no password, so anyone on your network can open this page and"
+" see the key. You can set a password under Settings."
+msgstr ""
+
+#: templates/api_docs.html:49
 msgid "API documentation"
 msgstr ""
 
-#: templates/api_docs.html:9
+#: templates/api_docs.html:50
 msgid ""
-"The interface for tools that work with the hub without a browser, such as"
-" programs for card covers or card printing. To try a call, choose "
-"“Authorize”, enter the hub's API secret and open a call with “Try it "
-"out”. The secret is only kept in this browser tab."
-msgstr ""
-
-#: templates/api_docs.html:14
-msgid ""
-"The API is switched off on this hub: calls answer “no_api_secret”. To "
-"switch it on, set MEDIAHUB_API_SECRET in the hub's environment (.env) and"
-" restart the container."
+"To try a call, choose “Authorize”, enter the key and open a call with "
+"“Try it out”. The key is only kept in this browser tab."
 msgstr ""
 
 #: templates/base.html:20 templates/index.html:5
@@ -670,6 +754,20 @@ msgstr ""
 msgid "Delete behavior (lazy/secure) and other options."
 msgstr ""
 
+#: templates/index.html:47
+msgid ""
+"Connect programs such as tools for card covers or card printing: switch "
+"the API on, get the key, read the documentation."
+msgstr ""
+
+#: templates/index.html:48
+msgid "API on"
+msgstr ""
+
+#: templates/index.html:48
+msgid "API off"
+msgstr ""
+
 #: templates/login.html:3 templates/login.html:7 templates/login.html:18
 msgid "Sign in"
 msgstr ""
@@ -797,36 +895,7 @@ msgstr ""
 msgid "Remove password"
 msgstr ""
 
-#: templates/settings.html:87
-msgid "API for tools"
-msgstr ""
-
-#: templates/settings.html:88
-msgid ""
-"Programs such as tools for card covers or card printing can read devices "
-"and cards and assign cards through the hub's API. It has its own secret "
-"and is independent of the hub password."
-msgstr ""
-
-#: templates/settings.html:94
-msgid "Switched on."
-msgstr ""
-
-#: templates/settings.html:94
-msgid "MEDIAHUB_API_SECRET is set; tools use it as their access key."
-msgstr ""
-
-#: templates/settings.html:96
-msgid "Switched off."
-msgstr ""
-
-#: templates/settings.html:96
-msgid ""
-"To switch it on, set MEDIAHUB_API_SECRET in the hub's environment (.env) "
-"and restart the container."
-msgstr ""
-
-#: templates/settings.html:100
-msgid "Open API documentation"
+#: templates/settings.html:101
+msgid "Open the API page"
 msgstr ""
 

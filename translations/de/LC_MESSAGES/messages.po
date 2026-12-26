@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ESPuino MediaHub\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-26 11:49+0100\n"
+"POT-Creation-Date: 2026-12-26 12:05+0100\n"
 "PO-Revision-Date: 2026-07-15 09:43+0200\n"
 "Last-Translator: ESPuino MediaHub\n"
 "Language: de\n"
@@ -28,12 +28,12 @@ msgid_plural "%(num)s devices"
 msgstr[0] "%(num)s Gerät"
 msgstr[1] "%(num)s Geräte"
 
-#: app.py:176
+#: app.py:177
 #, python-format
 msgid "Delete ESPuino %(esp_id)s?"
 msgstr "ESPuino %(esp_id)s löschen?"
 
-#: app.py:178
+#: app.py:179
 #, python-format
 msgid ""
 "There is still %(num)s card assignment for this ESPuino, which must be "
@@ -52,11 +52,11 @@ msgstr[1] ""
 "zuerst gelöscht werden müssen. Sollen sie automatisch gelöscht werden? "
 "Hinweis: Die Karten werden nur lokal im MediaHub gelöscht."
 
-#: app.py:204
+#: app.py:205
 msgid "Alias saved."
 msgstr "Alias gespeichert."
 
-#: app.py:214
+#: app.py:215
 #, python-format
 msgid ""
 "Device %(esp_id)s and its %(num)s card assignment(s) deleted (locally in "
@@ -65,55 +65,55 @@ msgstr ""
 "Gerät %(esp_id)s und seine %(num)s Kartenzuweisung(en) gelöscht (nur "
 "lokal im MediaHub)."
 
-#: app.py:216
+#: app.py:217
 #, python-format
 msgid "Device %(esp_id)s deleted."
 msgstr "Gerät %(esp_id)s gelöscht."
 
-#: app.py:225 templates/card_form.html:29
+#: app.py:226 templates/card_form.html:29
 msgid "Webradio"
 msgstr "Webradio"
 
-#: app.py:228
+#: app.py:229
 #, python-format
 msgid "%(num)s file"
 msgid_plural "%(num)s files"
 msgstr[0] "%(num)s Datei"
 msgstr[1] "%(num)s Dateien"
 
-#: app.py:355
+#: app.py:356
 msgid "Card ID must be exactly 12 digits."
 msgstr "Die Karten-ID muss genau 12 Ziffern haben."
 
-#: app.py:359
+#: app.py:360
 msgid "Please choose a known ESPuino."
 msgstr "Bitte einen bekannten ESPuino wählen."
 
-#: app.py:368 app.py:388
+#: app.py:369 app.py:389
 #, python-format
 msgid "Card %(id)s is already assigned on this ESPuino — opening it for editing."
 msgstr ""
 "Karte %(id)s ist auf diesem ESPuino bereits zugewiesen — wird zum "
 "Bearbeiten geöffnet."
 
-#: app.py:382
+#: app.py:383
 msgid "Please choose a different, known ESPuino."
 msgstr "Bitte einen anderen, bekannten ESPuino wählen."
 
-#: app.py:403
+#: app.py:404
 #, python-format
 msgid "Card %(id)s duplicated to %(esp_id)s."
 msgstr "Karte %(id)s dupliziert auf %(esp_id)s."
 
-#: app.py:426
+#: app.py:427
 msgid "A stream URL is required for webradio."
 msgstr "Für Webradio wird eine Stream-URL benötigt."
 
-#: app.py:434
+#: app.py:435
 msgid "Please choose a valid play mode."
 msgstr "Bitte einen gültigen Abspielmodus wählen."
 
-#: app.py:452
+#: app.py:453
 #, python-format
 msgid ""
 "Some selected files could not be used (missing, or not readable by the "
@@ -122,17 +122,17 @@ msgstr ""
 "Einige ausgewählte Dateien konnten nicht verwendet werden (fehlen oder "
 "vom Container-Nutzer nicht lesbar) und wurden übersprungen: %(paths)s"
 
-#: app.py:459
+#: app.py:460
 msgid "At least one audio file is required."
 msgstr "Mindestens eine Audiodatei wird benötigt."
 
-#: app.py:464
+#: app.py:465
 msgid "This play mode only supports a single file — please select just one."
 msgstr ""
 "Dieser Abspielmodus unterstützt nur eine einzelne Datei — bitte nur eine "
 "auswählen."
 
-#: app.py:477
+#: app.py:478
 #, python-format
 msgid ""
 "This play mode plays a single folder, but the selected files lie in "
@@ -143,27 +143,27 @@ msgstr ""
 "Dateien liegen aber in %(num)s verschiedenen. Bitte einen rekursiven "
 "Abspielmodus wählen oder nur Dateien aus einem Ordner auswählen."
 
-#: app.py:526
+#: app.py:527
 #, python-format
 msgid "Card %(id)s assigned."
 msgstr "Karte %(id)s zugewiesen."
 
-#: app.py:529
+#: app.py:530
 #, python-format
 msgid "Card %(id)s assigned on %(num)s ESPuinos."
 msgstr "Karte %(id)s auf %(num)s ESPuinos zugewiesen."
 
-#: app.py:553
+#: app.py:554
 #, python-format
 msgid "Force refresh triggered for card %(id)s."
 msgstr "Force Refresh für Karte %(id)s ausgelöst."
 
-#: app.py:560
+#: app.py:561
 #, python-format
 msgid "Force refresh triggered for all %(num)s cards."
 msgstr "Force Refresh für alle %(num)s Karten ausgelöst."
 
-#: app.py:579
+#: app.py:580
 #, python-format
 msgid ""
 "Secure delete: ESPuino (%(esp_id)s) did not confirm the deletion. Card "
@@ -172,32 +172,52 @@ msgstr ""
 "Secure Delete: Der ESPuino (%(esp_id)s) hat das Löschen nicht bestätigt. "
 "Die Karte wurde beibehalten, bitte erneut versuchen."
 
-#: app.py:592
+#: app.py:593
 #, python-format
 msgid "Card %(id)s deleted (%(mode)s)."
 msgstr "Karte %(id)s gelöscht (%(mode)s)."
 
-#: app.py:673
+#: app.py:674
 msgid "Recursion depth must be between 0 and 20."
 msgstr "Die Rekursionstiefe muss zwischen 0 und 20 liegen."
 
-#: app.py:676
+#: app.py:677
 msgid "Settings saved."
 msgstr "Einstellungen gespeichert."
 
-#: app.py:694
+#: app.py:700 app.py:714
+msgid "The API key is set in the hub's environment and can only be changed there."
+msgstr ""
+"Der API-Schlüssel ist in der Umgebung des Hubs festgelegt und lässt sich "
+"nur dort ändern."
+
+#: app.py:705
+msgid "New API key created. Tools that used the old key need the new one."
+msgstr ""
+"Neuer API-Schlüssel erzeugt. Werkzeuge, die den alten Schlüssel nutzten, "
+"brauchen den neuen."
+
+#: app.py:707
+msgid "API switched on."
+msgstr "API eingeschaltet."
+
+#: app.py:717
+msgid "API switched off."
+msgstr "API ausgeschaltet."
+
+#: app.py:726
 msgid "Please enter a password."
 msgstr "Bitte ein Passwort eingeben."
 
-#: app.py:696
+#: app.py:728
 msgid "Passwords do not match."
 msgstr "Die Passwörter stimmen nicht überein."
 
-#: app.py:699
+#: app.py:731
 msgid "Hub password set."
 msgstr "Hub-Passwort gesetzt."
 
-#: app.py:707
+#: app.py:739
 msgid "Hub password removed."
 msgstr "Hub-Passwort entfernt."
 
@@ -257,32 +277,107 @@ msgstr "Zufälliger Unterordner (sortiert)"
 msgid "Random subfolder (shuffled)"
 msgstr "Zufälliger Unterordner (zufällig)"
 
-#: templates/api_docs.html:2 templates/api_docs.html:8
+#: templates/api_docs.html:2 templates/api_docs.html:8 templates/index.html:46
+#: templates/settings.html:87
+msgid "API for tools"
+msgstr "API für Werkzeuge"
+
+#: templates/api_docs.html:9 templates/settings.html:88
+msgid ""
+"Programs such as tools for card covers or card printing can read devices "
+"and cards and assign cards through the hub's API. They identify "
+"themselves with a key, which is independent of the hub password."
+msgstr ""
+"Programme wie Werkzeuge für Kartencover oder Kartendruck können über die "
+"API des Hubs Geräte und Karten lesen und Karten zuweisen. Sie melden sich"
+" mit einem Schlüssel an, der unabhängig vom Hub-Passwort ist."
+
+#: templates/api_docs.html:14 templates/api_docs.html:17
+#: templates/settings.html:94
+msgid "Switched on."
+msgstr "Eingeschaltet."
+
+#: templates/api_docs.html:15 templates/settings.html:95
+msgid ""
+"The key is set in the hub's environment (MEDIAHUB_API_SECRET) and is "
+"managed there."
+msgstr ""
+"Der Schlüssel ist in der Umgebung des Hubs festgelegt "
+"(MEDIAHUB_API_SECRET) und wird dort verwaltet."
+
+#: templates/api_docs.html:18
+msgid "Enter this key in the tool you want to connect:"
+msgstr "Trag diesen Schlüssel in dem Werkzeug ein, das du anbinden möchtest:"
+
+#: templates/api_docs.html:21
+msgid "API key"
+msgstr "API-Schlüssel"
+
+#: templates/api_docs.html:23
+msgid "Copied"
+msgstr "Kopiert"
+
+#: templates/api_docs.html:23
+msgid "Copy"
+msgstr "Kopieren"
+
+#: templates/api_docs.html:27
+msgid ""
+"Create a new key? Tools that use the current key stop working until they "
+"get the new one."
+msgstr ""
+"Neuen Schlüssel erzeugen? Werkzeuge mit dem bisherigen Schlüssel "
+"funktionieren erst wieder, wenn sie den neuen bekommen."
+
+#: templates/api_docs.html:28
+msgid "Create new key"
+msgstr "Neuen Schlüssel erzeugen"
+
+#: templates/api_docs.html:31
+msgid "Switch the API off? Connected tools stop working."
+msgstr "API ausschalten? Angebundene Werkzeuge funktionieren dann nicht mehr."
+
+#: templates/api_docs.html:32
+msgid "Switch API off"
+msgstr "API ausschalten"
+
+#: templates/api_docs.html:36 templates/settings.html:97
+msgid "Switched off."
+msgstr "Ausgeschaltet."
+
+#: templates/api_docs.html:37
+msgid ""
+"Switching it on creates a key that you enter in the tool you want to "
+"connect."
+msgstr ""
+"Beim Einschalten entsteht ein Schlüssel, den du in dem Werkzeug "
+"einträgst, das du anbinden möchtest."
+
+#: templates/api_docs.html:39
+msgid "Switch API on"
+msgstr "API einschalten"
+
+#: templates/api_docs.html:44
+msgid ""
+"The hub has no password, so anyone on your network can open this page and"
+" see the key. You can set a password under Settings."
+msgstr ""
+"Der Hub hat kein Passwort. Jeder in deinem Netzwerk kann diese Seite "
+"öffnen und den Schlüssel sehen. Ein Passwort kannst du unter "
+"Einstellungen setzen."
+
+#: templates/api_docs.html:49
 msgid "API documentation"
 msgstr "API-Dokumentation"
 
-#: templates/api_docs.html:9
+#: templates/api_docs.html:50
 msgid ""
-"The interface for tools that work with the hub without a browser, such as"
-" programs for card covers or card printing. To try a call, choose "
-"“Authorize”, enter the hub's API secret and open a call with “Try it "
-"out”. The secret is only kept in this browser tab."
+"To try a call, choose “Authorize”, enter the key and open a call with "
+"“Try it out”. The key is only kept in this browser tab."
 msgstr ""
-"Die Schnittstelle für Werkzeuge, die ohne Browser mit dem Hub arbeiten, "
-"etwa Programme für Kartencover oder Kartendruck. Um einen Aufruf "
-"auszuprobieren, wählst du „Authorize“, trägst das API-Geheimnis des Hubs "
-"ein und öffnest einen Aufruf mit „Try it out“. Das Geheimnis bleibt nur "
-"in diesem Browser-Tab."
-
-#: templates/api_docs.html:14
-msgid ""
-"The API is switched off on this hub: calls answer “no_api_secret”. To "
-"switch it on, set MEDIAHUB_API_SECRET in the hub's environment (.env) and"
-" restart the container."
-msgstr ""
-"Die API ist auf diesem Hub ausgeschaltet: Aufrufe antworten mit "
-"„no_api_secret“. Zum Einschalten setzt du MEDIAHUB_API_SECRET in der "
-"Umgebung des Hubs (.env) und startest den Container neu."
+"Um einen Aufruf auszuprobieren, wählst du „Authorize“, trägst den "
+"Schlüssel ein und öffnest einen Aufruf mit „Try it out“. Der Schlüssel "
+"bleibt nur in diesem Browser-Tab."
 
 #: templates/base.html:20 templates/index.html:5
 msgid "Overview"
@@ -734,6 +829,22 @@ msgstr "Speichernutzung je Karte; Upload passiert direkt bei der Zuweisung."
 msgid "Delete behavior (lazy/secure) and other options."
 msgstr "Löschverhalten (lazy/secure) und weitere Optionen."
 
+#: templates/index.html:47
+msgid ""
+"Connect programs such as tools for card covers or card printing: switch "
+"the API on, get the key, read the documentation."
+msgstr ""
+"Programme wie Werkzeuge für Kartencover oder Kartendruck anbinden: API "
+"einschalten, Schlüssel holen, Dokumentation lesen."
+
+#: templates/index.html:48
+msgid "API on"
+msgstr "API an"
+
+#: templates/index.html:48
+msgid "API off"
+msgstr "API aus"
+
 #: templates/login.html:3 templates/login.html:7 templates/login.html:18
 msgid "Sign in"
 msgstr "Anmelden"
@@ -884,56 +995,7 @@ msgstr "Passwort setzen"
 msgid "Remove password"
 msgstr "Passwort entfernen"
 
-#: templates/settings.html:87
-msgid "API for tools"
-msgstr "API für Werkzeuge"
-
-#: templates/settings.html:88
-msgid ""
-"Programs such as tools for card covers or card printing can read devices "
-"and cards and assign cards through the hub's API. It has its own secret "
-"and is independent of the hub password."
-msgstr ""
-"Programme wie Werkzeuge für Kartencover oder Kartendruck können über die "
-"API des Hubs Geräte und Karten lesen und Karten zuweisen. Sie hat ein "
-"eigenes Geheimnis und ist unabhängig vom Hub-Passwort."
-
-#: templates/settings.html:94
-msgid "Switched on."
-msgstr "Eingeschaltet."
-
-#: templates/settings.html:94
-msgid "MEDIAHUB_API_SECRET is set; tools use it as their access key."
-msgstr "MEDIAHUB_API_SECRET ist gesetzt; Werkzeuge nutzen es als Zugangsschlüssel."
-
-#: templates/settings.html:96
-msgid "Switched off."
-msgstr "Ausgeschaltet."
-
-#: templates/settings.html:96
-msgid ""
-"To switch it on, set MEDIAHUB_API_SECRET in the hub's environment (.env) "
-"and restart the container."
-msgstr ""
-"Zum Einschalten setzt du MEDIAHUB_API_SECRET in der Umgebung des Hubs "
-"(.env) und startest den Container neu."
-
-#: templates/settings.html:100
-msgid "Open API documentation"
-msgstr "API-Dokumentation öffnen"
-
-#~ msgid "Existing files"
-#~ msgstr "Vorhandene Dateien"
-
-#~ msgid "Uncheck a file to delete it when saving."
-#~ msgstr "Häkchen entfernen, um eine Datei beim Speichern zu löschen."
-
-#~ msgid "Add more files"
-#~ msgstr "Weitere Dateien hinzufügen"
-
-#~ msgid "Upload audio files"
-#~ msgstr "Audiodateien hochladen"
-
-#~ msgid "unknown"
-#~ msgstr "unbekannt"
+#: templates/settings.html:101
+msgid "Open the API page"
+msgstr "API-Seite öffnen"
 

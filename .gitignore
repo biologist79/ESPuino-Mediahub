@@ -20,3 +20,6 @@ translations/**/*.mo
 # Personal Bruno environments (host, secret) - only the CI one is shared.
 tests/bruno/environments/*.bru
 !tests/bruno/environments/ci.bru
+
+# macOS Finder metadata
+.DS_Store

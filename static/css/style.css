@@ -785,5 +785,22 @@ input[type="file"]:focus,
 	margin-bottom: 20px;
 }
 
-/* Settings: API status line, first thing in its card */
+/* API page and its Settings section */
 .api-status { margin-top: 0; }
+.api-panel { margin-bottom: 36px; }
+.api-key-row {
+	display: flex;
+	gap: 10px;
+	margin-bottom: 16px;
+}
+.api-key-row .api-key {
+	flex: 1;
+	min-width: 0;
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.api-panel .form-actions form { margin: 0; }
+.api-hint { margin: 16px 0 0; font-size: 0.9rem; }
+.page-head h2 {
+	margin: 0 0 4px;
+	font-size: 1.3rem;
+}

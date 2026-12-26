@@ -40,5 +40,12 @@
 		<h2>{{ _('Settings') }}</h2>
 		<p>{{ _('Delete behavior (lazy/secure) and other options.') }}</p>
 	</a>
+
+	<a class="card" href="{{ url_for('api_docs') }}">
+		<div class="card-icon">🔌</div>
+		<h2>{{ _('API for tools') }}</h2>
+		<p>{{ _('Connect programs such as tools for card covers or card printing: switch the API on, get the key, read the documentation.') }}</p>
+		<span class="badge">{{ _('API on') if api_enabled else _('API off') }}</span>
+	</a>
 </div>
 {% endblock %}
