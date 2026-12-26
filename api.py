@@ -186,6 +186,11 @@ def build(store, read_assignment):
     return api
 
 
+def is_enabled():
+    """Whether this hub serves the API at all, i.e. whether a secret is set."""
+    return bool(_configured_secret())
+
+
 def _configured_secret():
     """The secret this hub answers to, or an empty string when it serves no API."""
     return os.environ.get(SECRET_ENV, "").strip()

@@ -6,7 +6,8 @@ info:
   description: |
     The same hub as the web UI, driven by a program: read devices and cards,
     write one card assignment at a time. The prose documentation, including
-    what this API deliberately does not do, is in [api.md](api.md).
+    what this API deliberately does not do, is in docs/api.md in the
+    repository. A running hub shows this description on its `/api-docs` page.
 
     The API is off by default. It is only served when `MEDIAHUB_API_SECRET`
     is set in the hub's environment; every call, reads included, then carries
@@ -18,6 +19,8 @@ info:
     name: GPL-3.0
     url: https://www.gnu.org/licenses/gpl-3.0.html
 servers:
+  - url: /
+    description: This hub (when opened from its own API docs page)
   - url: http://{host}:{port}
     description: A MediaHub on the local network
     variables:

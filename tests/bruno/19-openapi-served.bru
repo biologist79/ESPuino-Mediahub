@@ -1,0 +1,25 @@
+meta {
+  name: the hub serves its API description
+  type: http
+  seq: 19
+}
+
+get {
+  url: {{host}}/static/openapi.yaml
+  body: none
+  auth: none
+}
+
+docs {
+  The file the /api-docs page renders. Served as a static file, so it needs
+  neither the API secret nor the UI password.
+}
+
+tests {
+  test("200 with the OpenAPI 3.1 description", function () {
+    expect(res.getStatus()).to.equal(200);
+    const text = typeof res.getBody() === "string" ? res.getBody() : JSON.stringify(res.getBody());
+    expect(text).to.include("openapi: 3.1.0");
+    expect(text).to.include("/api/cards/{espId}/{cardId}");
+  });
+}

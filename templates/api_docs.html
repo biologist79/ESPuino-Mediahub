@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ _('API documentation') }} · ESPuino MediaHub{% endblock %}
+{% block head %}
+	<link rel="stylesheet" href="{{ url_for('static', filename='vendor/swagger-ui/swagger-ui.css') }}">
+{% endblock %}
+{% block content %}
+<section class="page-head">
+	<h1>{{ _('API documentation') }}</h1>
+	<p class="muted">{{ _('The interface for tools that work with the hub without a browser, such as programs for card covers or card printing. To try a call, choose “Authorize”, enter the hub\'s API secret and open a call with “Try it out”. The secret is only kept in this browser tab.') }}</p>
+</section>
+
+{% if not api_enabled %}
+<div class="flash flash-info api-docs-off">
+	{{ _('The API is switched off on this hub: calls answer “no_api_secret”. To switch it on, set MEDIAHUB_API_SECRET in the hub\'s environment (.env) and restart the container.') }}
+</div>
+{% endif %}
+
+<div id="swagger-ui" data-spec-url="{{ url_for('static', filename='openapi.yaml') }}"></div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/swagger-ui/swagger-ui-bundle.js') }}"></script>
+<script src="{{ url_for('static', filename='js/api-docs.js') }}"></script>
+{% endblock %}

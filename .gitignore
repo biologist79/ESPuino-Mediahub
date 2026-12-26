@@ -16,3 +16,7 @@ __pycache__/
 # Compiled translation catalogs — generated at Docker build time (or via
 # `pybabel compile -d translations` for local dev), not committed.
 translations/**/*.mo
+
+# Personal Bruno environments (host, secret) - only the CI one is shared.
+tests/bruno/environments/*.bru
+!tests/bruno/environments/ci.bru

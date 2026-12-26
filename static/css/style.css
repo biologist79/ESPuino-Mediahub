@@ -784,3 +784,6 @@ input[type="file"]:focus,
 .duplicate-dialog .form-row {
 	margin-bottom: 20px;
 }
+
+/* Settings: API status line, first thing in its card */
+.api-status { margin-top: 0; }

@@ -675,7 +675,15 @@ def settings():
 
         flash(_("Settings saved."), "success")
         return redirect(url_for("settings"))
-    return render_template("settings.html", settings=store.get_settings())
+    return render_template("settings.html", settings=store.get_settings(), api_enabled=api.is_enabled())
+
+
+@app.route("/api-docs")
+def api_docs():
+    """The API description (static/openapi.yaml) in Swagger UI. Deliberately
+    not under /api/: those paths want the API secret, which a browser opening
+    a page does not send. Behind the UI password like every admin page."""
+    return render_template("api_docs.html", api_enabled=api.is_enabled())
 
 
 @app.route("/settings/password", methods=["POST"])

@@ -7,8 +7,9 @@ password protects. This is a third one: the same hub, for programs that have no
 browser and no session.
 
 The same surface as a machine-readable OpenAPI 3.1 description is in
-[`openapi.yaml`](openapi.yaml), for generating clients or trying the calls in
-a Swagger UI.
+[`static/openapi.yaml`](../static/openapi.yaml), for generating clients. A running
+hub shows it on its own `/api-docs` page (linked from Settings), where the calls
+can also be tried out.
 
 It exists because a tool that assigns cards has to write that assignment and
 read what the write did. A program can post the HTML form, but its answer is a
