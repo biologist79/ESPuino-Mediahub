@@ -1,0 +1,23 @@
+meta {
+  name: device fetches a manifest for an unknown card
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{host}}/{{espId}}/card/{{cardId}}/manifest.json
+  body: none
+  auth: none
+}
+
+docs {
+  What an ESPuino does when a card is placed on it. Not part of /api and
+  open by design; it is how a device and a pending card get into the hub.
+}
+
+tests {
+  test("404 pending: card registered", function () {
+    expect(res.getStatus()).to.equal(404);
+    expect(res.getBody().status).to.equal("pending");
+  });
+}

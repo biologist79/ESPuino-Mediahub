@@ -1,0 +1,30 @@
+meta {
+  name: error - JSON body is not read
+  type: http
+  seq: 18
+}
+
+post {
+  url: {{host}}/api/cards/{{espId}}/{{cardId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{secret}}
+}
+
+body:json {
+  {
+    "kind": "files",
+    "play_mode": 1,
+    "selected_paths_json": "[\"ApiTest/a.mp3\"]"
+  }
+}
+
+tests {
+  test("400 unusable_input: the API reads form fields only", function () {
+    expect(res.getStatus()).to.equal(400);
+    expect(res.getBody().error).to.equal("unusable_input");
+  });
+}

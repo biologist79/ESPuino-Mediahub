@@ -1,0 +1,15 @@
+docs {
+  # ESPuino MediaHub API tests
+
+  Runs the documented API (docs/api.md, docs/openapi.yaml) as one scenario,
+  in order: auth, register a device the way an ESPuino does, assign cards,
+  read them back, then the error cases.
+
+  Needs a fresh hub whose media library contains `ApiTest/a.mp3` and
+  `ApiTest/b.mp3` (any content), started with `MEDIAHUB_API_SECRET` set.
+  Every run uses new random card ids, so it can be repeated against the
+  same test hub - but it does write cards, so never point it at your real one.
+
+  CLI: `bru run --env ci --env-var secret=<the hub's secret>`
+  GitHub runs it on every push and pull request (.github/workflows/api-tests.yml).
+}

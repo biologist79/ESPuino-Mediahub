@@ -1,0 +1,28 @@
+meta {
+  name: error - card id not twelve digits
+  type: http
+  seq: 14
+}
+
+post {
+  url: {{host}}/api/cards/{{espId}}/12345
+  body: formUrlEncoded
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{secret}}
+}
+
+body:form-urlencoded {
+  kind: files
+  play_mode: 1
+  selected_paths_json: ["ApiTest/a.mp3"]
+}
+
+tests {
+  test("400 invalid_card_id", function () {
+    expect(res.getStatus()).to.equal(400);
+    expect(res.getBody().error).to.equal("invalid_card_id");
+  });
+}

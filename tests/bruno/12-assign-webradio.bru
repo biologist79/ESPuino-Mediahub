@@ -1,0 +1,32 @@
+meta {
+  name: assign a webradio stream
+  type: http
+  seq: 12
+}
+
+post {
+  url: {{host}}/api/cards/{{espId}}/{{radioCardId}}
+  body: formUrlEncoded
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{secret}}
+}
+
+body:form-urlencoded {
+  name: API radio
+  kind: webradio
+  stream_url: https://example.org/stream.mp3
+}
+
+tests {
+  test("201: a card the hub has never seen is created by the write", function () {
+    expect(res.getStatus()).to.equal(201);
+    const c = res.getBody().card;
+    expect(c.kind).to.equal("webradio");
+    expect(c.stream_url).to.equal("https://example.org/stream.mp3");
+    expect(c.play_mode).to.equal(null);
+    expect(c.files).to.eql([]);
+  });
+}

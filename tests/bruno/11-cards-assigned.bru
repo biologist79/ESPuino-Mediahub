@@ -1,0 +1,34 @@
+meta {
+  name: cards show the assignment
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{host}}/api/cards?device={{espId}}&status=assigned
+  body: none
+  auth: bearer
+}
+
+params:query {
+  device: {{espId}}
+  status: assigned
+}
+
+auth:bearer {
+  token: {{secret}}
+}
+
+tests {
+  test("the card is listed as assigned, with the documented fields only", function () {
+    expect(res.getStatus()).to.equal(200);
+    const card = res.getBody().find((c) => c.card_id === bru.getVar("cardId"));
+    expect(card, "card in list").to.be.an("object");
+    expect(card).to.have.all.keys(
+      "esp_id", "card_id", "status", "name", "kind", "play_mode", "stream_url",
+      "play_root", "files", "first_seen", "last_seen", "updated_at"
+    );
+    expect(card.status).to.equal("assigned");
+    expect(card.name).to.equal("API test");
+  });
+}

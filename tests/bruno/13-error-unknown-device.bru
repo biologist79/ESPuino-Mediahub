@@ -1,0 +1,28 @@
+meta {
+  name: error - unknown device
+  type: http
+  seq: 13
+}
+
+post {
+  url: {{host}}/api/cards/no-such-espuino/{{cardId}}
+  body: formUrlEncoded
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{secret}}
+}
+
+body:form-urlencoded {
+  kind: files
+  play_mode: 1
+  selected_paths_json: ["ApiTest/a.mp3"]
+}
+
+tests {
+  test("404 unknown_device", function () {
+    expect(res.getStatus()).to.equal(404);
+    expect(res.getBody().error).to.equal("unknown_device");
+  });
+}

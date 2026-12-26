@@ -1,0 +1,6 @@
+{
+  "version": "1",
+  "name": "ESPuino MediaHub API",
+  "type": "collection",
+  "ignore": ["node_modules", ".git"]
+}

@@ -1,0 +1,32 @@
+meta {
+  name: unusable paths are dropped and reported
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{host}}/api/cards/{{espId}}/{{cardId}}
+  body: formUrlEncoded
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{secret}}
+}
+
+body:form-urlencoded {
+  name: API test
+  kind: files
+  play_mode: 5
+  selected_paths_json: ["ApiTest/a.mp3","ApiTest/missing.mp3","../outside.mp3"]
+}
+
+tests {
+  test("the usable file is kept, the missing one and the one outside the library are dropped", function () {
+    expect(res.getStatus()).to.equal(200);
+    const b = res.getBody();
+    expect(b.files.map((f) => f.path)).to.eql(["ApiTest/a.mp3"]);
+    expect(b.dropped).to.have.members(["ApiTest/missing.mp3", "../outside.mp3"]);
+    expect(b.warning).to.be.a("string");
+  });
+}

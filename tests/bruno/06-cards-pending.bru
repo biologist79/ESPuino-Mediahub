@@ -1,0 +1,29 @@
+meta {
+  name: cards filtered by device and status pending
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{host}}/api/cards?device={{espId}}&status=pending
+  body: none
+  auth: bearer
+}
+
+params:query {
+  device: {{espId}}
+  status: pending
+}
+
+auth:bearer {
+  token: {{secret}}
+}
+
+tests {
+  test("the new card is pending, and only pending cards are listed", function () {
+    expect(res.getStatus()).to.equal(200);
+    const cards = res.getBody();
+    expect(cards.every((c) => c.status === "pending" && c.esp_id === bru.getEnvVar("espId"))).to.equal(true);
+    expect(cards.some((c) => c.card_id === bru.getVar("cardId"))).to.equal(true);
+  });
+}

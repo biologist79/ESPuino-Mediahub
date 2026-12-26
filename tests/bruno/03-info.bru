@@ -1,0 +1,26 @@
+meta {
+  name: info
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{host}}/api/info
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{secret}}
+}
+
+tests {
+  test("200 with interface version 1", function () {
+    expect(res.getStatus()).to.equal(200);
+    const b = res.getBody();
+    expect(b.api).to.equal(1);
+    expect(b.app).to.equal("ESPuino-Mediahub");
+    expect(b.secret_required).to.equal(true);
+    expect(b.ui_password_set).to.be.a("boolean");
+  });
+}

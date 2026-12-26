@@ -1,0 +1,25 @@
+meta {
+  name: devices
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{host}}/api/devices
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{secret}}
+}
+
+tests {
+  test("the device is listed with the card just placed", function () {
+    expect(res.getStatus()).to.equal(200);
+    const dev = res.getBody().find((d) => d.esp_id === bru.getEnvVar("espId"));
+    expect(dev, "device in list").to.be.an("object");
+    expect(dev).to.have.all.keys("esp_id", "alias", "last_seen", "last_card_id");
+    expect(dev.last_card_id).to.equal(bru.getVar("cardId"));
+  });
+}

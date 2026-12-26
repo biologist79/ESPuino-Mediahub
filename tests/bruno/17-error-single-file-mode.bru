@@ -1,0 +1,28 @@
+meta {
+  name: error - single-track mode with two files
+  type: http
+  seq: 17
+}
+
+post {
+  url: {{host}}/api/cards/{{espId}}/{{cardId}}
+  body: formUrlEncoded
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{secret}}
+}
+
+body:form-urlencoded {
+  kind: files
+  play_mode: 1
+  selected_paths_json: ["ApiTest/a.mp3","ApiTest/b.mp3"]
+}
+
+tests {
+  test("400 unusable_input: the form's own rule applies", function () {
+    expect(res.getStatus()).to.equal(400);
+    expect(res.getBody().error).to.equal("unusable_input");
+  });
+}

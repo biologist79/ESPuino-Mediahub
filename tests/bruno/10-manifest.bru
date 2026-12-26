@@ -1,0 +1,22 @@
+meta {
+  name: device gets the manifest of what was written
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{host}}/{{espId}}/card/{{cardId}}/manifest.json
+  body: none
+  auth: none
+}
+
+tests {
+  test("200 with the written content", function () {
+    expect(res.getStatus()).to.equal(200);
+    const m = res.getBody();
+    expect(m.cardId).to.equal(bru.getVar("cardId"));
+    expect(m.playMode).to.equal(5);
+    expect(m.files.map((f) => f.path)).to.eql(["ApiTest/a.mp3"]);
+    expect(m.filesBaseUrl).to.be.a("string");
+  });
+}

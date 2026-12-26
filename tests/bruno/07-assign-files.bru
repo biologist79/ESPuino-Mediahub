@@ -1,0 +1,48 @@
+meta {
+  name: assign two files
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{host}}/api/cards/{{espId}}/{{cardId}}
+  body: formUrlEncoded
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{secret}}
+}
+
+body:form-urlencoded {
+  name: API test
+  kind: files
+  play_mode: 5
+  play_root: ApiTest
+  selected_paths_json: ["ApiTest/a.mp3","ApiTest/b.mp3"]
+}
+
+tests {
+  test("201: a pending card gets its first content, nothing replaced", function () {
+    expect(res.getStatus()).to.equal(201);
+    const b = res.getBody();
+    expect(b).to.have.all.keys("status", "card", "files", "dropped", "warning", "replaced");
+    expect(b.status).to.equal("assigned");
+    expect(b.replaced).to.equal(false);
+    expect(b.dropped).to.eql([]);
+    expect(b.warning).to.equal(null);
+  });
+
+  test("the card holds both files with size and sha256", function () {
+    const b = res.getBody();
+    expect(b.files.map((f) => f.path)).to.eql(["ApiTest/a.mp3", "ApiTest/b.mp3"]);
+    b.files.forEach((f) => {
+      expect(f.size).to.be.a("number");
+      expect(f.sha256).to.match(/^[0-9a-f]{64}$/);
+    });
+    expect(b.card.card_id).to.equal(bru.getVar("cardId"));
+    expect(b.card.play_mode).to.equal(5);
+    expect(b.card.play_root).to.equal("ApiTest");
+    expect(b.card.kind).to.equal("files");
+  });
+}

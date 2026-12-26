@@ -1,0 +1,93 @@
+# Runs the Bruno collection in tests/bruno against a throwaway hub, so a change
+# that breaks the API (docs/api.md, docs/openapi.yaml) shows up as a red check
+# on the pull request instead of in somebody's tool.
+#
+# The hub runs straight from the checkout, with gunicorn as in the image but
+# without Docker: an empty data directory, two dummy audio files as library,
+# and a secret that only lives for this run - no GitHub secret is needed.
+name: API tests
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: &not-the-api
+      - "README.md"
+      - "docs/*.png"
+      - "docs/mediahub-konzept.md"
+      - "docker-compose*.yml"
+      - "env-example"
+  pull_request:
+    paths-ignore: *not-the-api
+  workflow_dispatch:
+
+concurrency:
+  group: api-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bruno:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      MEDIAHUB_API_SECRET: ci-only-secret
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12" # as in the Dockerfile
+          cache: pip
+
+      - name: Install the hub
+        run: pip install -r requirements.txt
+
+      - name: Prepare data and media
+        run: |
+          echo "MEDIAHUB_DATA=$RUNNER_TEMP/data" >> "$GITHUB_ENV"
+          echo "MEDIAHUB_MEDIA=$RUNNER_TEMP/media" >> "$GITHUB_ENV"
+          export MEDIAHUB_DATA="$RUNNER_TEMP/data" MEDIAHUB_MEDIA="$RUNNER_TEMP/media"
+          mkdir -p "$MEDIAHUB_DATA" "$MEDIAHUB_MEDIA/ApiTest"
+          echo a > "$MEDIAHUB_MEDIA/ApiTest/a.mp3"
+          echo b > "$MEDIAHUB_MEDIA/ApiTest/b.mp3"
+
+      - name: Start the hub
+        run: |
+          gunicorn --bind 127.0.0.1:8080 --workers 2 --daemon \
+            --error-logfile "$RUNNER_TEMP/gunicorn.log" app:app
+          for i in $(seq 1 30); do
+            curl -fs http://127.0.0.1:8080/health && exit 0
+            sleep 1
+          done
+          echo "hub did not come up" >&2
+          cat "$RUNNER_TEMP/gunicorn.log" >&2
+          exit 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+
+      - name: Install Bruno CLI
+        run: npm install -g @usebruno/cli@4.4.0
+
+      - name: Run the collection
+        working-directory: tests/bruno
+        run: |
+          bru run --env ci --env-var "secret=$MEDIAHUB_API_SECRET" \
+            --reporter-junit "$RUNNER_TEMP/bruno-junit.xml" \
+            --reporter-html "$RUNNER_TEMP/bruno-report.html"
+
+      - name: Hub log
+        if: failure()
+        run: cat "$RUNNER_TEMP/gunicorn.log"
+
+      - name: Keep the reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bruno-report
+          path: |
+            ${{ runner.temp }}/bruno-junit.xml
+            ${{ runner.temp }}/bruno-report.html
+          if-no-files-found: ignore
