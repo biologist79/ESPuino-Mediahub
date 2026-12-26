@@ -6,6 +6,10 @@ because a device cannot log in. The other is the web UI, which the optional hub
 password protects. This is a third one: the same hub, for programs that have no
 browser and no session.
 
+The same surface as a machine-readable OpenAPI 3.1 description is in
+[`openapi.yaml`](openapi.yaml), for generating clients or trying the calls in
+a Swagger UI.
+
 It exists because a tool that assigns cards has to write that assignment and
 read what the write did. A program can post the HTML form, but its answer is a
 redirect and a flash message — nothing a program can act on. This answers what
@@ -50,7 +54,7 @@ is no other way to register one. This is the list a client should take its
 assignment targets from, rather than its own memory of them.
 
 ```json
-[{"esp_id": "espuino-1", "alias": "Kitchen", "last_seen": "2026-11-18 20:31:49", "last_card_id": "123456789012"}]
+[{"esp_id": "espuino-1", "alias": "Kitchen", "last_seen": "2026-11-18T20:31:49+00:00", "last_card_id": "123456789012"}]
 ```
 
 `alias`, `last_seen` and `last_card_id` are `null` until the hub knows them.
@@ -76,8 +80,8 @@ list from `/api/devices` is what tells them apart.
   "name": "Kitchen playlist", "kind": "files", "play_mode": 5, "stream_url": "",
   "play_root": "Album 01",
   "files": [{"path": "Album 01/track.mp3", "size": 1234567, "sha256": "…"}],
-  "first_seen": "2026-11-18 20:31:49", "last_seen": "2026-11-18 20:31:49",
-  "updated_at": "2026-11-18 20:32:10"}]
+  "first_seen": "2026-11-18T20:31:49+00:00", "last_seen": "2026-11-18T20:31:49+00:00",
+  "updated_at": "2026-11-18T20:32:10+00:00"}]
 ```
 
 `card_id` is the card's own twelve-digit id, or `null` for a card the hub

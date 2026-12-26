@@ -1,0 +1,427 @@
+openapi: 3.1.0
+info:
+  title: ESPuino MediaHub API
+  version: "1"
+  summary: The hub's API for tools that have no browser.
+  description: |
+    The same hub as the web UI, driven by a program: read devices and cards,
+    write one card assignment at a time. The prose documentation, including
+    what this API deliberately does not do, is in [api.md](api.md).
+
+    The API is off by default. It is only served when `MEDIAHUB_API_SECRET`
+    is set in the hub's environment; every call, reads included, then carries
+    `Authorization: Bearer <secret>`. The secret is independent of the
+    optional UI password.
+
+    `info.version` matches the `api` field of `GET /api/info`.
+  license:
+    name: GPL-3.0
+    url: https://www.gnu.org/licenses/gpl-3.0.html
+servers:
+  - url: http://{host}:{port}
+    description: A MediaHub on the local network
+    variables:
+      host:
+        default: mediahub.local
+      port:
+        default: "8080"
+security:
+  - bearerSecret: []
+tags:
+  - name: reads
+  - name: write
+
+paths:
+  /api/info:
+    get:
+      tags: [reads]
+      operationId: getInfo
+      summary: Interface version and whether this secret works
+      description: |
+        What a client asks first. A client should read `api` and refuse to
+        work with a hub that is older than it needs.
+      responses:
+        "200":
+          description: The hub answers with this secret.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Info"
+              example:
+                api: 1
+                app: ESPuino-Mediahub
+                secret_required: true
+                ui_password_set: false
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "503":
+          $ref: "#/components/responses/NoApiSecret"
+
+  /api/devices:
+    get:
+      tags: [reads]
+      operationId: listDevices
+      summary: The devices the hub knows
+      description: |
+        A device enters this list by fetching a manifest, so one that was
+        never used is absent; there is no other way to register one. Take
+        assignment targets from this list. Sorted by `esp_id`.
+      responses:
+        "200":
+          description: All known devices.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Device"
+              example:
+                - esp_id: espuino-1
+                  alias: Kitchen
+                  last_seen: "2026-11-18T20:31:49+00:00"
+                  last_card_id: "123456789012"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "503":
+          $ref: "#/components/responses/NoApiSecret"
+
+  /api/cards:
+    get:
+      tags: [reads]
+      operationId: listCards
+      summary: The cards the hub holds
+      description: |
+        Optionally narrowed to one device and one status. An unknown device
+        answers an empty list, not an error, just like a device without
+        cards. Sorted by `esp_id`, then `card_id`.
+      parameters:
+        - name: device
+          in: query
+          required: false
+          description: Only this device's cards (an `esp_id` from `/api/devices`).
+          schema:
+            type: string
+        - name: status
+          in: query
+          required: false
+          description: |
+            Only cards in this status, compared against the card's stored
+            `status`. Not validated: a value no card carries selects nothing.
+          schema:
+            type: string
+            examples: [pending, assigned]
+      responses:
+        "200":
+          description: The matching cards.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Card"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "503":
+          $ref: "#/components/responses/NoApiSecret"
+
+  /api/cards/{espId}/{cardId}:
+    post:
+      tags: [write]
+      operationId: assignCard
+      summary: Assign content to one card on one device
+      description: |
+        Validated exactly like the assignment form in the web UI. A card the
+        hub has never seen is created by this write. Writing again is an
+        update, never a duplicate. One device per call: to assign the same
+        content on three devices, post three times.
+
+        The body is form-encoded, not JSON. A JSON body is not read and is
+        refused with `400 unusable_input`.
+      parameters:
+        - name: espId
+          in: path
+          required: true
+          description: A device from `/api/devices`.
+          schema:
+            type: string
+        - name: cardId
+          in: path
+          required: true
+          description: The card's id as the ESPuino reports it, always twelve decimal digits.
+          schema:
+            type: string
+            pattern: "^[0-9]{12}$"
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/AssignmentForm"
+            examples:
+              files:
+                summary: Two tracks of one folder, play mode 5
+                value:
+                  name: Kitchen playlist
+                  kind: files
+                  play_mode: 5
+                  play_root: Album 01
+                  selected_paths_json: '["Album 01/a.mp3","Album 01/b.mp3"]'
+              webradio:
+                summary: A webradio stream
+                value:
+                  name: Radio
+                  kind: webradio
+                  stream_url: https://example.org/stream.mp3
+      responses:
+        "201":
+          description: The card had no content before; this write assigned it.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssignmentResult"
+        "200":
+          description: The card already had content, and this write replaced it (`replaced` is true).
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssignmentResult"
+        "400":
+          description: |
+            `invalid_card_id`: the card id is not twelve digits.
+            `unsupported_field`: `target_esp_ids` was sent.
+            `unusable_input`: the hub's validation refused the assignment;
+            `message` is the sentence the form would show, in the language
+            asked for with `Accept-Language`.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                invalid_card_id:
+                  value: {error: invalid_card_id, message: a card id is twelve digits}
+                unsupported_field:
+                  value: {error: unsupported_field, message: this API writes one device per call — post the card once per device}
+                unusable_input:
+                  value: {error: unusable_input, message: At least one audio file is required.}
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          description: "`unknown_device`: the hub has never seen this device."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: unknown_device
+                message: this hub has never seen a device 'espuino-7'
+        "503":
+          $ref: "#/components/responses/NoApiSecret"
+
+components:
+  securitySchemes:
+    bearerSecret:
+      type: http
+      scheme: bearer
+      description: "The hub's `MEDIAHUB_API_SECRET`, sent as `Authorization: Bearer <secret>`."
+
+  responses:
+    Unauthorized:
+      description: "`missing_secret`: no Authorization header. `bad_secret`: wrong scheme or wrong secret."
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error: bad_secret
+            message: the Authorization header must read 'Bearer <secret>', with this hub's secret
+    NoApiSecret:
+      description: "`no_api_secret`: this hub serves no API because `MEDIAHUB_API_SECRET` is not set."
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error: no_api_secret
+            message: "this hub serves no API: set MEDIAHUB_API_SECRET in its environment and restart it"
+
+  schemas:
+    Timestamp:
+      type: string
+      format: date-time
+      description: UTC, ISO 8601 with offset, to the second.
+      examples: ["2026-11-18T20:31:49+00:00"]
+
+    Info:
+      type: object
+      required: [api, app, secret_required, ui_password_set]
+      properties:
+        api:
+          type: integer
+          description: Version of this interface. Raised whenever clients may rely on something new.
+          examples: [1]
+        app:
+          type: string
+          const: ESPuino-Mediahub
+        secret_required:
+          type: boolean
+          description: Always true; a hub without a secret answers 503 instead.
+        ui_password_set:
+          type: boolean
+          description: Whether the web UI is password-protected. Does not affect the API.
+
+    Device:
+      type: object
+      required: [esp_id, alias, last_seen, last_card_id]
+      properties:
+        esp_id:
+          type: string
+        alias:
+          type: [string, "null"]
+        last_seen:
+          oneOf:
+            - $ref: "#/components/schemas/Timestamp"
+            - type: "null"
+        last_card_id:
+          type: [string, "null"]
+          description: The card last placed on this device.
+
+    FileEntry:
+      type: object
+      required: [path, size, sha256]
+      properties:
+        path:
+          type: string
+          description: Relative to the media library root.
+        size:
+          type: integer
+          description: Bytes.
+        sha256:
+          type: string
+          pattern: "^[0-9a-f]{64}$"
+
+    PlayMode:
+      type: integer
+      description: |
+        ESPuino play mode (values.h), for `kind: files` only.
+        1 single track, 2 single track (loop),
+        3 audiobook, 4 audiobook (loop), 16 audiobook recursive,
+        5 all tracks of a folder (sorted), 6 (shuffled), 7 (sorted, loop), 9 (shuffled, loop),
+        15 all tracks recursive (sorted), 17 (shuffled),
+        12 single random track of a folder,
+        13 random subfolder (sorted), 14 (shuffled).
+        Modes 1 and 2 take exactly one file; modes 3, 4, 5, 6, 7, 9 and 12
+        need all files in one folder.
+      enum: [1, 2, 3, 4, 5, 6, 7, 9, 12, 13, 14, 15, 16, 17]
+
+    Card:
+      type: object
+      required: [esp_id, card_id, status, name, kind, play_mode, stream_url, play_root, files, first_seen, last_seen, updated_at]
+      properties:
+        esp_id:
+          type: string
+        card_id:
+          type: [string, "null"]
+          description: Twelve digits, or null for a card registered before it had an id.
+        status:
+          type: string
+          description: The status the hub has stored, currently `pending` (registered, no content) or `assigned`.
+          examples: [pending, assigned]
+        name:
+          type: string
+        kind:
+          type: string
+          enum: [files, webradio]
+        play_mode:
+          description: Null for webradio and for cards without content.
+          oneOf:
+            - $ref: "#/components/schemas/PlayMode"
+            - type: "null"
+        stream_url:
+          type: string
+          description: Empty unless `kind` is `webradio`.
+        play_root:
+          type: string
+          description: The folder the selection was based on; empty if files were picked individually.
+        files:
+          type: array
+          items:
+            $ref: "#/components/schemas/FileEntry"
+        first_seen:
+          oneOf:
+            - $ref: "#/components/schemas/Timestamp"
+            - type: "null"
+        last_seen:
+          oneOf:
+            - $ref: "#/components/schemas/Timestamp"
+            - type: "null"
+        updated_at:
+          description: Null until the card has been assigned.
+          oneOf:
+            - $ref: "#/components/schemas/Timestamp"
+            - type: "null"
+
+    AssignmentForm:
+      type: object
+      properties:
+        name:
+          type: string
+          description: What the card is called.
+        kind:
+          type: string
+          enum: [files, webradio]
+          default: files
+        play_mode:
+          $ref: "#/components/schemas/PlayMode"
+        selected_paths_json:
+          type: string
+          description: |
+            A JSON array of library-relative paths, as a string, for
+            `kind: files`. Paths that are missing or unreadable are skipped and
+            reported in `dropped`.
+          examples: ['["Album 01/a.mp3","Album 01/b.mp3"]']
+        play_root:
+          type: string
+          description: Optional. The folder the selection was based on; ignored if it does not exist in the library.
+        stream_url:
+          type: string
+          description: "Required for `kind: webradio`."
+      not:
+        required: [target_esp_ids]
+
+    AssignmentResult:
+      type: object
+      required: [status, card, files, dropped, warning, replaced]
+      properties:
+        status:
+          type: string
+          examples: [assigned]
+        card:
+          $ref: "#/components/schemas/Card"
+        files:
+          type: array
+          description: What the card now holds. Fewer entries than sent means some paths were dropped.
+          items:
+            $ref: "#/components/schemas/FileEntry"
+        dropped:
+          type: array
+          description: Paths that were sent but are not on the card.
+          items:
+            type: string
+        warning:
+          type: [string, "null"]
+          description: The sentence the form would have shown about skipped files, if any.
+        replaced:
+          type: boolean
+          description: True if this write replaced content the card already had. A card that was only registered does not count.
+
+    Error:
+      type: object
+      required: [error, message]
+      properties:
+        error:
+          type: string
+          description: A word to branch on.
+          enum: [invalid_card_id, unsupported_field, unusable_input, missing_secret, bad_secret, unknown_device, no_api_secret]
+        message:
+          type: string
+          description: A sentence for a human.
